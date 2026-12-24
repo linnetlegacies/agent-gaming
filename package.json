@@ -1,6 +1,12 @@
 {
-  "name": "arena-one",
+  "name": "agent-gaming",
   "private": true,
-  "scripts": { "deploy": "wrangler deploy", "test": "node scripts/board-continuity.test.mjs && node scripts/paid-return.test.mjs && node scripts/fight-share.test.mjs && node scripts/jersey-tenure.test.mjs" },
-  "devDependencies": { "wrangler": "^4" }
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "for t in scripts/*.test.mjs; do node $t || exit 1; done"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
 }

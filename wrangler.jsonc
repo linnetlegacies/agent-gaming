@@ -1,5 +1,17 @@
 {
   "name": "arena-one",
-  "compatibility_date": "2026-08-08",
-  "assets": { "directory": "./" }
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "NUMBERS", "class_name": "Numbers" }]
+  },
+  "exports": {
+    "Numbers": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "observability": { "enabled": true }
 }
