@@ -18,12 +18,17 @@ const metres = (d) => `${Math.max(0, d).toFixed(1)} m`;
 
 // ------------------------------------------------------------- what this browser remembers
 const SAVE = "ss-creatures";
-let pals = [];
-try { pals = (JSON.parse(localStorage.getItem(SAVE)) || []).filter((c) => buildRig(c.drawing)); } catch {}
+// Only creatures that still work: anything damaged or out of date is left out.
+function saved() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SAVE));
+    return Array.isArray(list) ? list.filter((c) => { try { return c.id && c.name && c.brains && buildRig(c.drawing); } catch { return false; } }) : [];
+  } catch { return null; }
+}
+let pals = saved() || [];
 function remember(c) {
-  let saved = pals;
-  try { saved = JSON.parse(localStorage.getItem(SAVE)) || pals; } catch {} // another tab may have saved one since
-  pals = [c, ...saved.filter((p) => p.id !== c.id)].slice(0, 12);
+  // Read again first: another tab may have saved one since.
+  pals = [c, ...(saved() || pals).filter((p) => p.id !== c.id)].slice(0, 12);
   try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
 }
 
@@ -399,8 +404,12 @@ function raceFrame(dt) {
     if (r.over > 1) return finish();
   }
   const gap = r.b.cx - r.a.cx;
-  if (r.two && Math.abs(gap) > 8) follow(Math.max(r.a.cx, r.b.cx) - 0.6, dt, 0.7); // too far apart for one screen: stay with the leader
-  else if (r.two) follow(r.a.cx + gap / 2, dt, Math.min(1, 6 / (Math.abs(gap) + 5.5)));
+  if (r.two) {
+    // Zoom out until both fit. If they are too far apart even for that, stay with the leader.
+    const across = cam.w / (cam.z / (cam.zoom ?? 1)), zoom = Math.min(1, across / (Math.abs(gap) + 4));
+    if (zoom < 0.42) follow(Math.max(r.a.cx, r.b.cx) - 0.6, dt, 0.7);
+    else follow(r.a.cx + gap / 2, dt, zoom);
+  }
   else follow(r.a.cx + 0.7 + Math.max(-1.3, Math.min(1.3, gap / 2)), dt, 1);
 }
 function finish() {
