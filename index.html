@@ -1224,7 +1224,7 @@
       }
       if($sponsorNote) $sponsorNote.textContent="Card rail closed. Seat and spectate stay free. Your URL or @handle is the bid. Stripe takes the card.";
       if($ghostEmpty && !held) $ghostEmpty.textContent=openPlateCopy().empty;
-      $plate.setAttribute("aria-label", held?"This fight sponsored by FreedomOS. This fight. Next Light open — $20 names the next fight.":openPlateCopy().aria);
+      $plate.setAttribute("aria-label", held?"This fight sponsored by FreedomOS.":openPlateCopy().aria);
       syncSponsor();
       if(announce){
         say("Card rail closed. Same fight.");
