@@ -180,6 +180,7 @@
   th { color:var(--muted); font-weight:600; }
   .kind { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   #costnote { padding:8px 18px 14px; color:var(--muted); font-size:12px; max-width:52rem; line-height:1.45; }
+  .sponsoring-closed :is(#ghost-next,#ghost-bid,#sponsor h2,#sponsor-note,#sponsor .bid-row,#sponsor-unlock) { display:none !important; }
   #sponsor { padding:0 18px 18px; max-width:996px; }
   #sponsor h2 { margin:0 0 8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   #sponsor p { margin:0 0 10px; color:var(--muted); font-size:13px; max-width:42rem; line-height:1.45; }
@@ -204,7 +205,7 @@
   footer a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
 </style>
 </head>
-<body>
+<body class="sponsoring-closed">
 <header>
   <div class="title-row">
     <img class="logo" src="assets/agent-gaming-logo.png" alt="Agent Gaming" width="56" height="56"/>
@@ -241,7 +242,7 @@
   <div id="announcer">Match live. House Grok vs Grok Build.</div>
 </div>
 <div id="stage">
-  <aside id="fight-sponsor" class="ghost-plate is-live" data-empty="false" aria-label="This fight sponsored by FreedomOS. This fight. Next Light open — $20 names the next fight.">
+  <aside id="fight-sponsor" class="ghost-plate is-live" data-empty="false" aria-label="This fight sponsored by FreedomOS.">
     <p class="ghost-kicker" id="ghost-kicker">This fight sponsored by</p>
     <div id="ghost-jersey" class="ghost-jersey">
       <img src="https://getfreedomos.com/logo/f/f-logo-64x64.png" alt="" width="28" height="28"/>
@@ -1002,6 +1003,7 @@
   }
   function openCardRail(){
     if(ctaMode==="watch"){ watchFight(); return; }
+    if(document.body.classList.contains("sponsoring-closed")) return;
     const raw=$bid.value;
     const id=sanitizeBid(raw);
     if(!id){ $bid.focus(); return; }
@@ -1321,7 +1323,7 @@
     const lightN=s && Number(s.light);
     fightLight=(Number.isFinite(lightN) && lightN>0) ? lightN : LIGHT_SKU;
     fightJersey=name||"FreedomOS";
-    $plate.setAttribute("aria-label","This fight sponsored by "+(name||"Sponsor")+". This fight. Next Light open — $20 names the next fight.");
+    $plate.setAttribute("aria-label","This fight sponsored by "+(name||"Sponsor")+".");
     paintLightLine(true);
     if($sponsorNote) $sponsorNote.textContent="This fight is named by "+(name||"FreedomOS")+". This fight. Seat and spectate stay free. Your URL or @handle is the next bid. Stripe takes the card. A paid, pledge-clean bid takes the plate.";
     if($costnote) $costnote.textContent="House spent stays $0.00. Light $20.00 on this fight is the jersey.";
