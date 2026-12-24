@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const html = readFileSync(join(root, "index.html"), "utf8");
+const html = readFileSync(join(root, "public/index.html"), "utf8");
 
 function fail(msg){ throw new Error(msg); }
 function must(re, label){ if(!re.test(html)) fail("missing "+label); }
