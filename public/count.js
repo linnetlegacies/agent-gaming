@@ -4,15 +4,16 @@
 // To leave your own browser out, open any page with ?dont-count=1 once.
 (() => {
   const KEY = "ag-visits";
-  let seen;
+  const load = () => JSON.parse(localStorage.getItem(KEY)) || {};
+  const save = (seen) => localStorage.setItem(KEY, JSON.stringify(seen));
   try {
-    seen = JSON.parse(localStorage.getItem(KEY)) || {};
+    const seen = load();
     if (new URLSearchParams(location.search).has("dont-count")) seen.skip = true;
-    localStorage.setItem(KEY, JSON.stringify(seen));
+    save(seen);
   } catch {
     return;
   }
-  if (seen.skip || navigator.webdriver) return;
+  if (navigator.webdriver) return;
 
   const weekOf = (day) => {
     const d = new Date(`${day}T00:00:00Z`);
@@ -20,9 +21,13 @@
     return d.toISOString().slice(0, 10);
   };
 
+  let done;
   const count = () => {
     const today = new Date().toISOString().slice(0, 10);
-    if (seen.last === today) return;
+    if (done === today) return;
+    done = today;
+    const seen = load(); // read again: another tab may have counted this person already
+    if (seen.skip || seen.last === today) return;
     const week = weekOf(today);
     const events = ["person"];
     if (!seen.last) events.push("new");
@@ -33,7 +38,7 @@
     }
     seen.last = today;
     seen.week = week;
-    localStorage.setItem(KEY, JSON.stringify(seen));
+    save(seen);
     fetch("/api/count", { method: "POST", body: events.join(","), keepalive: true }).catch(() => {});
   };
 

@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+# One at a time, so an older run never publishes over a newer one.
+concurrency:
+  group: publish-${{ github.ref }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -32,7 +36,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
-    concurrency: publish
     steps:
       - uses: actions/checkout@v4
         with:

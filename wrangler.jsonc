@@ -13,5 +13,6 @@
   "exports": {
     "Numbers": { "type": "durable-object", "storage": "sqlite" }
   },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": true }
 }
