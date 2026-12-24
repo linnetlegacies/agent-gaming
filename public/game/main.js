@@ -1,5 +1,5 @@
 // The game: draw, watch it learn, race, share. Physics is in sim.js, drawing-to-creature in rig.js, learning in learn.js.
-import { DT, RUN_SECONDS, Runner, brainSize } from "./sim.js";
+import { DT, RULES, RUN_SECONDS, Runner, brainSize } from "./sim.js";
 import { ROUNDS } from "./learn.js";
 import { canFilm, makeFilm } from "./film.js";
 import { MAX_LIMBS, PEN, buildRig, sort } from "./rig.js";
@@ -22,11 +22,13 @@ const SAVE = "ss-creatures";
 function saved() {
   try {
     const list = JSON.parse(localStorage.getItem(SAVE));
+    if (Array.isArray(list)) for (const c of list) if (c && c.rules !== RULES) c.best = {}; // it still knows how to walk
     return Array.isArray(list) ? list.filter((c) => { try { return c.id && c.name && c.brains && buildRig(c.drawing); } catch { return false; } }) : null;
   } catch { return null; }
 }
 let pals = saved() || [];
 function remember(c) {
+  c.rules = RULES;
   // Read again first: another tab may have saved one since.
   pals = [c, ...(saved() || pals).filter((p) => p.id !== c.id)].slice(0, 12);
   try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
@@ -429,7 +431,7 @@ function finish() {
   $("send").textContent = "Send this race";
   const next = PLACES[placeFor(dayNumber() + 1)];
   $("tomorrow").textContent = `Tomorrow: ${next.name}. ${next.say}`;
-  if (them === challenge) history.replaceState(null, "", location.pathname); // raced it, so a reload goes back to today's place
+  if (them === challenge) history.replaceState(null, "", "/"); // raced it, so a reload goes back to today's place
   setMode("result");
 }
 
@@ -483,7 +485,7 @@ $("clip-send").addEventListener("click", async () => {
 $("send").addEventListener("click", async () => {
   const best = me.best[place];
   if (!best) return;
-  const link = `${location.origin}/#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
+  const link = `${location.origin}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
   const text = `${me.name} ran ${metres(best.d)} in Scribble Stampede. Draw a creature and beat it:`;
   count("sent");
   try {

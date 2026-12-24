@@ -5,8 +5,10 @@
 
 export const DT = 1 / 240;
 export const RUN_SECONDS = 20;
+export const RULES = 2; // add one when the physics or a place changes. Saved best runs are then forgotten, because they'd go differently now
 const GRAVITY = 10;
 const TAU = 6.283185307179586;
+const BALANCE = 30; // how hard the body tries to stay the way up it was drawn, like an inner ear. Walking itself is still all learned
 
 export function fsin(x) {
   x -= TAU * Math.floor(x / TAU + 0.5);
@@ -91,6 +93,13 @@ export class Runner {
     const g = GRAVITY * world.gravity * DT;
     const wind = world.wind * DT;
     const drag = world.drag;
+    if (!rig.squish) {
+      const right = BALANCE * this.s * DT;
+      for (let i = 0; i < nb; i++) {
+        vx[i] += right * (y[i] - this.cy);
+        vy[i] -= right * (x[i] - this.cx);
+      }
+    }
     for (let i = 0; i < n; i++) {
       vy[i] = (vy[i] + g) * drag;
       vx[i] = (vx[i] + wind) * drag;
@@ -216,17 +225,22 @@ export class Runner {
   // Runs without a screen. hops is a list of step numbers. With giveUp, it stops once it has got no further for that many seconds.
   run(seconds, hops = [], giveUp = 0) {
     const steps = Math.round(seconds / DT);
-    let down = 0, far = 0, since = 0, i = 0;
+    let lean = 0, scrape = 0, looks = 0, far = 0, since = 0, i = 0;
     for (; i < steps; i++) {
       if (hops.length && hops.includes(i)) this.hop();
       this.step();
-      if (this.c < 0.35) down++;
+      if (i % 8 === 0) {
+        looks++;
+        lean += 1 - this.c;
+        for (let k = 0; k < this.rig.nb; k++) if (this.hit[k]) { scrape++; break; }
+      }
       if (giveUp && i % 60 === 0) {
         if (this.distance > far + 0.25) { far = this.distance; since = i; }
         else if ((i - since) * DT > giveUp) break;
       }
     }
-    this.down = down / Math.max(1, i); // how much of the run it spent tipped over
+    this.lean = Math.min(1, lean / Math.max(1, looks)); // 0 is upright all the way, 1 is on its side or worse
+    this.scrape = scrape / Math.max(1, looks); // how much of the time its body dragged on the ground
     return this.distance;
   }
 }

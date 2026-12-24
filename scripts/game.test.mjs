@@ -1,7 +1,7 @@
 // Checks the parts that would quietly ruin the game: drawings read wrong, creatures that never learn, links that lie or crash.
 import assert from "node:assert/strict";
 import { addEyes } from "../public/game/draw.js";
-import { teach } from "../public/game/learn.js";
+import { grade, teach } from "../public/game/learn.js";
 import { NAMES, pack, simplify, unpack } from "../public/game/link.js";
 import { buildRig, sort } from "../public/game/rig.js";
 import { RIVALS } from "../public/game/rivals.js";
@@ -44,7 +44,7 @@ for (const [name, drawing] of Object.entries({ dog, stick })) {
   const brain = teach(rig, world, { seed: 3, rounds: 20 });
   const home = new Runner(rig, brain, world).run(20, [400, 1200]);
   assert.ok(home > 3, `${name} only learned to go ${home}`);
-  const score = (b) => { const r = new Runner(rig, b, world); const d = r.run(20, [], 4); return d * (1 - 0.4 * r.down); };
+  const score = (b) => { const r = new Runner(rig, b, world); return grade(r, r.run(20, [], 4), rig); };
   assert.ok(score(teach(rig, world, { seed: 4, brain, rounds: 3 })) >= score(brain), `practice made ${name} worse`);
   const got = unpack(pack({ drawing, brain, hops: [400, 1200], place: "snow", name: NAMES[5] }));
   assert.equal(new Runner(buildRig(got.drawing), got.brain, makeWorld(got.place)).run(20, got.hops), home);

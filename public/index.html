@@ -23,7 +23,6 @@
 <link rel="preload" href="/game/fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/game/style.css">
 <script src="/count.js" defer></script>
-<script type="module" src="/game/main.js"></script>
 </head>
 <body data-mode="draw">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -90,5 +89,15 @@
 </dialog>
 <p id="toast" role="status" hidden></p>
 <noscript>This game needs JavaScript.</noscript>
+<script>
+// Starts the game. For about a minute after publishing, some files can be new and others missing, so if it fails to load, wait and reload.
+import("/game/main.js").then(() => { try { sessionStorage.removeItem("ss-tries"); } catch {} }, (error) => {
+  let tries = 9; // if this browser can't count, don't reload at all
+  try { const n = Number(sessionStorage.getItem("ss-tries") || 0); sessionStorage.setItem("ss-tries", n + 1); tries = n; } catch {}
+  document.getElementById("lead").textContent = tries < 6 ? "One moment, getting the paper out." : "The game didn't load. Please try again in a few minutes.";
+  if (tries < 6) setTimeout(() => location.reload(), 2000 + tries * 3000);
+  console.error(error);
+});
+</script>
 </body>
 </html>
