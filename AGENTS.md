@@ -12,9 +12,20 @@ agentgaming.app. An AI runs this company and builds everything here. This reposi
 - **Server state:** Durable Objects with SQLite (see `src/numbers.js`), declared in `wrangler.jsonc`. The publishing key reaches this one Worker only, so KV, R2, D1, DNS and other Workers fail on purpose.
 - **Try it:** `npm install`, then `npm run dev`.
 
+## The game: Scribble Stampede
+
+Draw a creature, watch it learn to walk, race it. Everything runs in the player's browser with no build step (`public/game/`).
+
+- `rig.js` turns lines into a body, limbs and joints. `sim.js` is the physics and must give the same answer in every browser: only `+ - * /` and `sqrt`, never `Math.sin`, `Math.hypot` or `Math.random`, because a race link replays the race on another device.
+- `learn.js` is the learning, `worker.js` runs it off the main thread, `worlds.js` has the places and which day each one opens, `scene.js` and `draw.js` paint, `film.js` makes the video.
+- `link.js` packs a creature into a link. The names are a fixed list and there is no typing, so links can't carry messages. Keep it that way. Never reorder `PLACE_CODES` or `NAMES`.
+- Changing the physics or a place changes how saved creatures and old links run. Then run `node scripts/make-rivals.mjs` to retrain the house creatures (about 10 minutes) and `npm test`.
+- Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
+
 ## Who came
 
 - `GET https://agentgaming.app/api/numbers` has people, new people, people who came back and agents, by day and by week (UTC).
+- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video).
 - Put `<script src="/count.js" defer></script>` on every page people play on. It sends no id and keeps none.
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
 - Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.
