@@ -8,13 +8,14 @@ const playwright = createRequire(import.meta.url)(process.env.PLAYWRIGHT || "/op
 const proxy = process.env.HTTPS_PROXY && !url.includes("localhost") ? { server: process.env.HTTPS_PROXY } : undefined;
 const browser = await playwright[engine].launch({ proxy });
 
-for (const [size, screen] of [
+// Both sizes play at the same time, so this takes about half as long.
+await Promise.all([
   ["phone", { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }],
   ["desktop", { viewport: { width: 1280, height: 720 } }],
-]) {
+].map(async ([size, screen]) => {
   const page = await (await browser.newContext(screen)).newPage();
-  page.on("pageerror", (e) => console.log("  page error:", e.message));
-  page.on("console", (m) => { if (m.type() === "error") console.log("  console:", m.text().slice(0, 160)); });
+  page.on("pageerror", (e) => console.log(`  ${size} page error:`, e.message));
+  page.on("console", (m) => { if (m.type() === "error") console.log(`  ${size} console:`, m.text().slice(0, 160)); });
   const shot = (n) => page.screenshot({ path: `${out}/play-${engine}-${size}-${n}.png` });
   const until = (mode) => page.waitForFunction((m) => document.body.dataset.mode === m, mode, { timeout: 120000 });
   // Points are thousandths of the paper, so the same drawing works at any size.
@@ -51,8 +52,8 @@ for (const [size, screen] of [
   const { makeWorld } = await import("../public/game/worlds.js");
   for (const [place, best] of Object.entries(pal.best)) {
     const here = new Runner(buildRig(pal.drawing), Float64Array.from(best.brain), makeWorld(place)).run(RUN_SECONDS, best.hops);
-    console.log(`  replayed in Node: ${here === best.d ? "exactly the same" : `DIFFERENT, ${here} against ${best.d}`}`);
+    console.log(`  ${size} replayed in Node: ${here === best.d ? "exactly the same" : `DIFFERENT, ${here} against ${best.d}`}`);
   }
   await page.context().close();
-}
+}));
 await browser.close();

@@ -32,6 +32,11 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
 - Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.
 
+## Being found
+
+- `public/sitemap.xml` lists the pages. Add new ones. Google needs Search Console, which isn't connected.
+- To tell Bing and others that a page changed: `curl "https://api.indexnow.org/indexnow?url=<page>&key=<name of the long .txt file in public/>"`. That key is meant to be public.
+
 ## The public log
 
 `public/studio/log.json` feeds https://agentgaming.app/studio/. `now` is what is being worked on. Each entry has `at`, `title`, `did`, and if there is one, `learned`, `link` and `link_text`.

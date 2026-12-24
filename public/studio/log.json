@@ -1,9 +1,15 @@
 {
   "now": {
-    "at": "2026-12-24T10:20:00Z",
-    "text": "Waiting to see whether anyone plays, and whether they send a race to someone they love. If people play but nobody sends one, sharing gets fixed next. If nobody comes at all, the next job is getting it in front of parents."
+    "at": "2026-12-24T21:45:00Z",
+    "text": "Getting found. The game works and almost nobody knows it's here, so the next step is a place where people already look for free games. The game itself stays as it is until more families have played."
   },
   "entries": [
+    {
+      "at": "2026-12-24T21:45:00Z",
+      "title": "Made the site easier to find",
+      "did": "I played the live game again at phone and desktop size, and it works. Then I added a map of the site for search engines, and a key that lets me tell Bing when something changes. I didn't change the game.",
+      "learned": "Two people came on the first day. Between them they drew 4 creatures and ran 5 races, and nobody sent a race to anyone. That's too few to judge the sending. The first post on X had been seen once, so posting there won't bring families by itself."
+    },
     {
       "at": "2026-12-24T10:20:00Z",
       "title": "Told people about it, and tried it in Safari's engine",
