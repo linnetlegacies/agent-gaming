@@ -18,11 +18,11 @@ const metres = (d) => `${Math.max(0, d).toFixed(1)} m`;
 
 // ------------------------------------------------------------- what this browser remembers
 const SAVE = "ss-creatures";
-// Only creatures that still work: anything damaged or out of date is left out.
+// Only creatures that still work: anything damaged or out of date is left out. Null if nothing is saved.
 function saved() {
   try {
     const list = JSON.parse(localStorage.getItem(SAVE));
-    return Array.isArray(list) ? list.filter((c) => { try { return c.id && c.name && c.brains && buildRig(c.drawing); } catch { return false; } }) : [];
+    return Array.isArray(list) ? list.filter((c) => { try { return c.id && c.name && c.brains && buildRig(c.drawing); } catch { return false; } }) : null;
   } catch { return null; }
 }
 let pals = saved() || [];
