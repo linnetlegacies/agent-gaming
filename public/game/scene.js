@@ -24,7 +24,7 @@ export function drawScene(ctx, world, cam, time) {
     ctx.fillRect(hash(i, 1) * w, hash(i, 2) * cam.line, r, r);
   }
   ctx.globalAlpha = 1;
-  if (look.sky2) heaven(ctx, look, w, cam, u);
+  if (look.sky2 && !cam.words) heaven(ctx, look, w, cam, u);
   layer(ctx, look.far, cam, 0.12, u * 1.25, cam.line + u * 0.35, time);
   layer(ctx, look.mid, cam, 0.35, u * 0.95, cam.line + u * 0.35, time);
 
@@ -114,7 +114,7 @@ export function drawWeather(ctx, world, cam, time) {
 }
 
 function heaven(ctx, look, w, cam, u) {
-  const x = w * 0.8, y = Math.max(u * 1.5, cam.line * 0.3);
+  const x = w * 0.8, y = Math.max(u * 1.5, cam.line * (w < 700 ? 0.47 : 0.3)); // lower on phones, clear of the score
   const disc = (r, c, dx = 0, dy = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 7); ctx.fill(); };
   if (look.sky2 === "sun") { disc(u * 0.62, "#fff6d6"); disc(u * 0.46, "#ffc93c"); }
   if (look.sky2 === "moon") { disc(u * 0.52, "#fdf3cf"); disc(u * 0.1, "#ecdca6", -u * 0.16, -u * 0.12); disc(u * 0.07, "#ecdca6", u * 0.14, u * 0.12); disc(u * 0.05, "#ecdca6", u * 0.16, -u * 0.2); }

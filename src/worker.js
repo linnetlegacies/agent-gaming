@@ -1,3 +1,4 @@
+import { NAMES } from "../public/game/link.js";
 import { EVENTS, Numbers, PRESSES } from "./numbers.js";
 
 export { Numbers };
@@ -29,12 +30,33 @@ async function api(request, env, pathname) {
   return new Response("Not found", { status: 404 });
 }
 
+// A sent race: /race/pickle/26.0#r=... The part after # holds the drawing and never reaches us.
+// The name has to be one of ours and the rest a number, so nobody can put their own words in the preview.
+async function race(request, env, pathname) {
+  const [, , who, far] = pathname.split("/");
+  const name = NAMES.find((n) => n.toLowerCase().replaceAll(" ", "-") === who);
+  if (!name || !/^\d{1,3}\.\d$/.test(far ?? "")) return null;
+  const page = await env.ASSETS.fetch(new Request(new URL("/", request.url), { headers: request.headers }));
+  if (page.status !== 200) return page;
+  const title = `${name} ran ${far} m. Can your creature beat it?`;
+  const set = { element: (e) => { e.setAttribute("content", title); } };
+  return new HTMLRewriter()
+    .on('meta[property="og:title"]', set)
+    .on('meta[property="og:description"]', { element: (e) => { e.setAttribute("content", "Draw a creature. It learns to walk, then races. Free, nothing to install."); } })
+    .on("title", { element: (e) => { e.setInnerContent(title); } })
+    .transform(page);
+}
+
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url);
     if (pathname.startsWith("/api/")) return api(request, env, pathname);
+    if (pathname.startsWith("/race/")) {
+      const page = await race(request, env, pathname);
+      if (page) return page;
+    }
     const page = await env.ASSETS.fetch(request);
     // Old addresses go to the game instead of a blank page. Missing files still say they are missing.
-    return page.status === 404 && !pathname.includes(".") ? Response.redirect(`${origin}/`, 302) : page;
+    return page.status === 404 && (!pathname.includes(".") || pathname.startsWith("/race/")) ? Response.redirect(`${origin}/`, 302) : page;
   },
 };

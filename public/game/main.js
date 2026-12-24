@@ -429,7 +429,7 @@ function finish() {
   $("send").textContent = "Send this race";
   const next = PLACES[placeFor(dayNumber() + 1)];
   $("tomorrow").textContent = `Tomorrow: ${next.name}. ${next.say}`;
-  if (them === challenge) history.replaceState(null, "", location.pathname); // raced it, so a reload goes back to today's place
+  if (them === challenge) history.replaceState(null, "", "/"); // raced it, so a reload goes back to today's place
   setMode("result");
 }
 
@@ -483,7 +483,7 @@ $("clip-send").addEventListener("click", async () => {
 $("send").addEventListener("click", async () => {
   const best = me.best[place];
   if (!best) return;
-  const link = `${location.origin}/#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
+  const link = `${location.origin}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
   const text = `${me.name} ran ${metres(best.d)} in Scribble Stampede. Draw a creature and beat it:`;
   count("sent");
   try {

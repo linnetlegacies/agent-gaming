@@ -13,7 +13,9 @@ const secondsFor = (round) => (round < 14 ? 8 : round < 25 ? 10 : 20);
 // in tests: 16 metres on average against 12 on the two hardest places, with far fewer creatures that got nowhere.
 // If it still can't walk at the end, a new crowd starts from nothing and the better of the two is kept.
 // tell() hears about every round.
-const POOR = 7; // metres
+const POOR = 9; // metres
+// Far is good. Far on your feet is better. Creatures without legs can't help lying down.
+export const grade = (run, d, rig) => (d > 0 && !rig.squish ? d * (1 - 0.5 * run.lean) * (1 - 0.5 * run.scrape) : d);
 export function teach(rig, world, { seed = 1, brain = null, rounds = ROUNDS }, tell = () => {}) {
   let crowds = [new Learner(rig, world, { seed, brain })];
   if (!brain) crowds.push(new Learner(rig, world, { seed: seed + 77 }));
@@ -60,8 +62,9 @@ export class Learner {
   }
   score(brain, seconds) {
     const run = new Runner(this.rig, brain, this.world);
-    const d = run.run(seconds, [], 4);
-    return d > 0 ? d * (1 - 0.4 * run.down) : d; // far is good, far on your feet is better
+    // Short tries stop early when it's stuck. Full ones never do: a blob that stopped at 3 metres could still roll back to -5.
+    const d = run.run(seconds, [], seconds < 20 ? 4 : 0);
+    return grade(run, d, this.rig);
   }
   // One round: everyone tries once. Returns the crowd, furthest first.
   next(seconds) {
