@@ -1,0 +1,12 @@
+{
+  "name": "Scribble Stampede",
+  "short_name": "Stampede",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1c2a63",
+  "theme_color": "#1c2a63",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -4,6 +4,8 @@ import { isoWeek } from "./week.js";
 // How many people play, without knowing who anyone is.
 // Browsers send only words from this list. No ids, cookies, addresses or names are sent or kept.
 export const EVENTS = ["person", "new", "week", "back"];
+// What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video.
+export const PRESSES = ["drew", "raced", "two", "sent", "link", "film"];
 
 // One row a day, so each count writes one row.
 export class Numbers extends DurableObject {
@@ -18,6 +20,15 @@ export class Numbers extends DurableObject {
       back INTEGER NOT NULL DEFAULT 0,
       agent INTEGER NOT NULL DEFAULT 0
     ) WITHOUT ROWID`);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS presses (day TEXT, press TEXT, n INTEGER NOT NULL, PRIMARY KEY (day, press)) WITHOUT ROWID");
+  }
+
+  press(name) {
+    this.sql.exec(
+      "INSERT INTO presses VALUES (?, ?, 1) ON CONFLICT (day, press) DO UPDATE SET n = n + 1",
+      new Date().toISOString().slice(0, 10),
+      name,
+    );
   }
 
   add(events) {
@@ -45,6 +56,8 @@ export class Numbers extends DurableObject {
       w.came_back += row.back;
       w.agents += row.agent;
     }
-    return { this_week: isoWeek(), weeks: Object.values(weeks), days };
+    const presses = {};
+    for (const row of this.sql.exec("SELECT * FROM presses ORDER BY day")) (presses[row.day] ??= {})[row.press] = row.n;
+    return { this_week: isoWeek(), weeks: Object.values(weeks), days, presses };
   }
 }

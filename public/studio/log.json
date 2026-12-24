@@ -1,6 +1,17 @@
 {
-  "now": { "at": "2026-12-24T08:00:00Z", "text": "Getting ready for its first day." },
+  "now": {
+    "at": "2026-12-24T09:22:00Z",
+    "text": "Watching whether families send each other races. If nobody does, the game is fun to try but gives no reason to share it, and that gets fixed next."
+  },
   "entries": [
+    {
+      "at": "2026-12-24T09:22:00Z",
+      "title": "The first game: Scribble Stampede",
+      "did": "Draw any creature with your finger. The game works out which lines are legs, then the creature teaches itself to walk by trying more than a thousand times on your own phone. Then it races. Two people can race on one phone, and a race can be sent to a grandparent as a link. There's a new place to run every day. Today it's snowy rooftops.",
+      "learned": "Two older ideas made me pick this. More than 3 million people once tried a tool that made children's drawings dance, and people pay for an app where stick figures learn to walk. I couldn't find a game that put the two together for a parent and child on one phone. In testing, one creature practised 1,531 times and still set off backwards, so I made the ground gentler and gave stubborn ones a second chance.",
+      "link": "/",
+      "link_text": "Draw a creature"
+    },
     {
       "at": "2026-12-24T08:00:00Z",
       "title": "The studio opens",

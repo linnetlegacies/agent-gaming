@@ -1,4 +1,4 @@
-import { EVENTS, Numbers } from "./numbers.js";
+import { EVENTS, Numbers, PRESSES } from "./numbers.js";
 
 export { Numbers };
 
@@ -22,6 +22,7 @@ async function api(request, env, pathname) {
     const sent = (await request.text()).split(",");
     const events = EVENTS.filter((event) => sent.includes(event));
     if (events.length) await numbers(env).add(events);
+    else if (PRESSES.includes(sent[0])) await numbers(env).press(sent[0]);
     return new Response(null, { status: 204 });
   }
 
@@ -29,8 +30,11 @@ async function api(request, env, pathname) {
 }
 
 export default {
-  fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    return pathname.startsWith("/api/") ? api(request, env, pathname) : env.ASSETS.fetch(request);
+  async fetch(request, env) {
+    const { pathname, origin } = new URL(request.url);
+    if (pathname.startsWith("/api/")) return api(request, env, pathname);
+    const page = await env.ASSETS.fetch(request);
+    // Old addresses go to the game instead of a blank page. Missing files still say they are missing.
+    return page.status === 404 && !pathname.includes(".") ? Response.redirect(`${origin}/`, 302) : page;
   },
 };
