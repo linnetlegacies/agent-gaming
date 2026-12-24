@@ -17,10 +17,11 @@ const POOR = 7; // metres
 export function teach(rig, world, { seed = 1, brain = null, rounds = ROUNDS }, tell = () => {}) {
   let crowds = [new Learner(rig, world, { seed, brain })];
   if (!brain) crowds.push(new Learner(rig, world, { seed: seed + 77 }));
+  // Every lesson ends on full-length tries, however short it is, so the scores at the end can be compared.
   let practised = Boolean(brain), spare = null, tries = 0;
   for (let i = 0; i < rounds; i++) {
     // One that has practised before always runs the full time, next to its old self, so practice never makes it worse.
-    const all = crowds.flatMap((c) => c.next(practised ? 20 : secondsFor(i))).sort((a, b) => b.score - a.score);
+    const all = crowds.flatMap((c) => c.next(practised ? 20 : secondsFor(ROUNDS - rounds + i))).sort((a, b) => b.score - a.score);
     tries += all.length;
     if (crowds.length > 1 && i === 12) crowds = [crowds[0].best.score > crowds[1].best.score ? crowds[0] : crowds[1]];
     const end = i === rounds - 1;

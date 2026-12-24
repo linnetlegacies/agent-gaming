@@ -1,5 +1,6 @@
 // Checks the parts that would quietly ruin the game: drawings read wrong, creatures that never learn, links that lie or crash.
 import assert from "node:assert/strict";
+import { addEyes } from "../public/game/draw.js";
 import { teach } from "../public/game/learn.js";
 import { NAMES, pack, simplify, unpack } from "../public/game/link.js";
 import { buildRig, sort } from "../public/game/rig.js";
@@ -47,6 +48,12 @@ for (const [name, drawing] of Object.entries({ dog, stick })) {
   assert.ok(score(teach(rig, world, { seed: 4, brain, rounds: 3 })) >= score(brain), `practice made ${name} worse`);
   const got = unpack(pack({ drawing, brain, hops: [400, 1200], place: "snow", name: NAMES[5] }));
   assert.equal(new Runner(buildRig(got.drawing), got.brain, makeWorld(got.place)).run(20, got.hops), home);
+}
+
+// A snake drawn to the very edge gets eyes that still fit in a link.
+for (const p of [[60, 500, 300, 460, 600, 540, 986, 500], [500, 900, 520, 500, 480, 200, 500, 14], [300, 40, 200, 20, 100, 15, 14, 14]]) {
+  const plain = draw(line(...p)), rig = buildRig(plain), drawing = addEyes(plain, rig);
+  assert.ok(unpack(pack({ drawing, brain: Array(brainSize(rig)).fill(0), hops: [], place: "ice", name: "Pebble" })), "a snake at the edge can be sent");
 }
 
 // Links from strangers: anything odd is refused, and nothing throws.

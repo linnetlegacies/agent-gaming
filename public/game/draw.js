@@ -200,7 +200,8 @@ export function addEyes(drawing, rig) {
   const r = Math.max(20, Math.min(46, Math.min(w, on.closed ? h : w) * 0.17));
   const y = on.closed ? y0 + h * 0.36 : on.pts[on.pts.length - 1][1] - r * 0.6;
   const x = on.closed ? x0 + w * 0.66 : on.pts[on.pts.length - 1][0];
-  const eyes = [[x - r * 0.95, y, r], [x + r * 1.05, y - r * 0.12, r * 0.92]].map((e) => e.map(Math.round));
+  const eyes = [[x - r * 0.95, y, r], [x + r * 1.05, y - r * 0.12, r * 0.92]]
+    .map(([ex, ey, er]) => [ex, ey, er].map((v) => Math.max(0, Math.min(1000, Math.round(v))))); // on the paper, so a link can carry them
   return { ...drawing, eyes };
 }
 

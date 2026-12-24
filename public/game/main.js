@@ -21,7 +21,9 @@ const SAVE = "ss-creatures";
 let pals = [];
 try { pals = (JSON.parse(localStorage.getItem(SAVE)) || []).filter((c) => buildRig(c.drawing)); } catch {}
 function remember(c) {
-  pals = [c, ...pals.filter((p) => p.id !== c.id)].slice(0, 12);
+  let saved = pals;
+  try { saved = JSON.parse(localStorage.getItem(SAVE)) || pals; } catch {} // another tab may have saved one since
+  pals = [c, ...saved.filter((p) => p.id !== c.id)].slice(0, 12);
   try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
 }
 
@@ -245,11 +247,18 @@ $("wake").addEventListener("click", () => {
   let seed = 7;
   for (const l of lines) for (const v of l.p) seed = (Math.imul(seed, 31) + v) >>> 0;
   me = editing ? { ...editing, drawing, brains: same ? editing.brains : {}, best: {} }
-    : { id: `${Date.now()}-${seed}`, drawing, name: NAMES[seed % NAMES.length], brains: {}, best: {} };
+    : { id: `${Date.now()}-${seed}`, drawing, name: newName(seed), brains: {}, best: {} };
   editing = null;
   count("drew");
   practise(me);
 });
+
+// A name nobody else in sight is using.
+function newName(seed) {
+  const taken = new Set([...pals, ...Object.values(RIVALS), challenge, first].map((c) => c?.name));
+  const free = NAMES.filter((n) => !taken.has(n));
+  return free[seed % free.length];
+}
 
 // ------------------------------------------------------------- learning
 let worker = null;
@@ -337,7 +346,9 @@ function startRace() {
 }
 function pips() {
   const row = (el, used, label) => {
-    el.replaceChildren(label, ...Array.from({ length: HOPS }, (_, i) => { const b = document.createElement("b"); if (i >= HOPS - used) b.className = "used"; return b; }));
+    const name = document.createElement("span");
+    name.textContent = label;
+    el.replaceChildren(name, ...Array.from({ length: HOPS }, (_, i) => { const b = document.createElement("b"); if (i >= HOPS - used) b.className = "used"; return b; }));
   };
   row($("hops"), race.hopsA.length, race.two ? race.me.name : "Tap to hop");
   if (race.two) row($("hops2"), race.hopsB.length, race.them.name);
@@ -376,9 +387,9 @@ function raceFrame(dt) {
     });
     feet(r.a, r.me.rig, 1);
     feet(r.b, r.them.rig, r.two ? 1 : 0.3);
-    $("count").textContent = metres(r.a.distance);
     const left = Math.ceil((LAST - r.n) * DT);
-    $("say").textContent = left > 17 ? `${r.me.name} against ${r.them.name}` : `${left} seconds left`;
+    $("count").textContent = r.two ? left : metres(r.a.distance);
+    $("say").textContent = r.two ? `${r.me.name} ${metres(r.a.distance)}, ${r.them.name} ${metres(r.b.distance)}` : left > 17 ? `${r.me.name} against ${r.them.name}` : `${left} seconds left`;
     const top = Math.max(12, r.a.distance, r.b.distance) * 1.04;
     $("track-me").style.left = `${(Math.max(0, r.a.distance) / top) * 100}%`;
     $("track-them").style.left = `${(Math.max(0, r.b.distance) / top) * 100}%`;
@@ -388,15 +399,16 @@ function raceFrame(dt) {
     if (r.over > 1) return finish();
   }
   const gap = r.b.cx - r.a.cx;
-  if (r.two) follow(r.a.cx + gap / 2, dt, Math.max(0.42, Math.min(1, 6 / (Math.abs(gap) + 5.5))));
+  if (r.two && Math.abs(gap) > 8) follow(Math.max(r.a.cx, r.b.cx) - 0.6, dt, 0.7); // too far apart for one screen: stay with the leader
+  else if (r.two) follow(r.a.cx + gap / 2, dt, Math.min(1, 6 / (Math.abs(gap) + 5.5)));
   else follow(r.a.cx + 0.7 + Math.max(-1.3, Math.min(1.3, gap / 2)), dt, 1);
 }
 function finish() {
   const { a, b, me: mine, them, two, hopsA } = race;
   const d = a.distance, gap = Math.abs(d - b.distance);
   const won = d >= b.distance;
-  const before = mine.best?.[place]?.d ?? 0;
-  const record = d > before;
+  const before = me.best?.[place]?.d;
+  const record = before === undefined || d > before;
   if (record) {
     me.best = { ...me.best, [place]: { d, hops: [...hopsA], brain: Array.from(mine.brain) } };
     remember(me);
@@ -404,10 +416,11 @@ function finish() {
   const by = gap < 0.05 ? "by a whisker" : `by ${metres(gap)}`;
   $("verdict").textContent = won ? `${mine.name} wins ${by}!` : `${them.name} wins ${by}.`;
   $("detail").textContent = two ? `${mine.name} ran ${metres(d)}. ${them.name} ran ${metres(b.distance)}.`
-    : `${mine.name} ran ${metres(d)}.${record && before ? ` That beats its old best of ${metres(before)}.` : before && !record ? ` Its best here is ${metres(before)}.` : ""}${won ? "" : mine.rig.limbs ? " Different legs might help, or more practice." : " Legs might help."}`;
+    : `${mine.name} ran ${metres(d)}.${record && before > 0 ? ` That beats its old best of ${metres(before)}.` : before > 0 && !record ? ` Its best here is ${metres(before)}.` : ""}${won ? "" : mine.rig.limbs ? " Different legs might help, or more practice." : " Legs might help."}`;
   $("send").textContent = "Send this race";
   const next = PLACES[placeFor(dayNumber() + 1)];
   $("tomorrow").textContent = `Tomorrow: ${next.name}. ${next.say}`;
+  if (them === challenge) history.replaceState(null, "", location.pathname); // raced it, so a reload goes back to today's place
   setMode("result");
 }
 
@@ -429,9 +442,14 @@ $("film").addEventListener("click", async () => {
   const mine = ready(me, me.brains[place]);
   const story = me.story?.place === place ? me.story : null;
   setMode("film");
-  film = makeFilm({ creature: mine, world, story: story && { ...story, first: ready(me, story.first) && story.first }, audio: sfx.listen(), feet });
-  count("film");
-  clip = await film.done;
+  const audio = sfx.listen();
+  let mineFilm = null;
+  try {
+    mineFilm = film = makeFilm({ creature: mine, world, story: story && ready(me, story.first) ? story : null, audio, feet });
+    count("film");
+    clip = await film.done;
+  } catch { audio?.stop(); clip = null; }
+  if (film !== mineFilm) return; // a race link was opened meanwhile
   film = null;
   setMode("result");
   if (!clip) return toast("This browser couldn't make the video.");
@@ -473,11 +491,13 @@ function readLink() {
   if (!c) { toast("That race link is broken. Ask for a new one."); return false; }
   c.d = new Runner(c.rig, c.brain, makeWorld(c.place)).run(RUN_SECONDS, c.hops);
   challenge = c;
-  history.replaceState(null, "", location.pathname);
-  count("link");
+  // The link stays in the address until the race is run, so it survives a reload or "open in browser".
+  try {
+    if (sessionStorage.getItem("ss-link") !== m[1]) { sessionStorage.setItem("ss-link", m[1]); count("link"); }
+  } catch {}
   return true;
 }
-addEventListener("hashchange", () => { if (readLink()) { first = null; blank(); setPlace(challenge.place); setMode("draw"); } });
+addEventListener("hashchange", () => { if (readLink()) { film?.cancel(); film = null; show = null; worker?.terminate(); $("clip-box").close(); first = null; blank(); setPlace(challenge.place); setMode("draw"); } });
 
 // ------------------------------------------------------------- one frame
 let spare = 0;
@@ -563,15 +583,19 @@ function frame(now) {
   drawWeather(ctx, world, cam, clock);
   requestAnimationFrame(frame);
 }
-// If the other one is off the screen, say how far away it is.
+// If one of them is off the screen, say how far away it is.
 function tags() {
-  const { a, b, them } = race;
-  const x = (b.cx - cam.x) * cam.z + cam.w / 2;
+  const { a, b, me: mine, them } = race;
+  tag(b, them.name, Math.abs(a.cx - b.cx));
+  tag(a, mine.name, Math.abs(a.cx - b.cx));
+}
+function tag(run, name, gap) {
+  const x = (run.cx - cam.x) * cam.z + cam.w / 2;
   if (x > -30 && x < cam.w + 30) return;
-  const right = x > 0, gap = Math.abs(b.cx - a.cx);
-  const text = `${them.name} ${metres(gap)}`;
+  const right = x > 0;
+  const text = `${name} ${metres(gap)}`;
   ctx.font = '18px "Bagel Fat One", system-ui, sans-serif';
-  const w = ctx.measureText(text).width + 40, y = cam.line - cam.z * 1.5, left = right ? cam.w - w - 10 : 10;
+  const w = ctx.measureText(text).width + 40, y = cam.line - cam.z * 2.7, left = right ? cam.w - w - 10 : 10;
   ctx.fillStyle = "#fff";
   ctx.beginPath(); ctx.roundRect(left, y - 19, w, 38, 19); ctx.fill();
   ctx.fillStyle = "#23263a";

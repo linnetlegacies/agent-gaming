@@ -50,6 +50,8 @@ body:not([data-mode="draw"]) main { display: none; }
 #hops, #hops2 { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; pointer-events: none; padding: 9px 18px; border-radius: 999px; background: #fff; color: var(--ink); white-space: nowrap; }
 #hops b, #hops2 b { width: 17px; height: 17px; border-radius: 50%; background: var(--go); }
 #hops b.used, #hops2 b.used { background: #d9dbe4; }
+body.versus :is(#hops, #hops2) { flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center; border-radius: 22px; width: 44vw; max-width: 260px; line-height: 1.1; }
+body.versus :is(#hops, #hops2) span { flex: 1 0 100%; }
 body.versus #hops { left: 25%; }
 body.versus #hops2 { left: 75%; }
 
@@ -76,3 +78,15 @@ dialog .big { margin: 18px auto 0; font-size: 20px; }
 #clip-box { text-align: center; padding: 20px; }
 #clip { display: block; width: auto; max-width: 100%; height: min(58dvh, 520px); margin: 14px auto 0; border-radius: 18px; background: #1c2a63; }
 #clip-close { margin-top: 14px; min-height: 44px; padding: 0 18px; font-weight: 600; }
+/* A phone held sideways: paper on the left, everything else beside it. */
+@media (max-height: 500px) and (min-width: 640px) {
+  main { display: grid; grid-template-columns: auto minmax(0, 440px); grid-auto-rows: min-content; justify-content: center; align-content: start; column-gap: 24px; row-gap: 8px; padding-top: calc(56px + env(safe-area-inset-top)); }
+  main > * { justify-self: center; }
+  #sheet { --side: calc(100dvh - 78px); grid-column: 1; grid-row: 1 / span 6; }
+  #lead, #places, #hint, #tools, #wake, #pals { grid-column: 2; }
+  .big { font-size: 20px; padding: 12px 26px 13px; }
+  #count { font-size: 44px; }
+  #track { margin-top: 30px; }
+  #result { padding-top: 16px; }
+  .row { grid-template-columns: repeat(6, 1fr); }
+}

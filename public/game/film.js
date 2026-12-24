@@ -4,8 +4,10 @@ import { drawCreature } from "./draw.js";
 import { drawScene, drawWeather } from "./scene.js";
 
 const W = 720, H = 1280;
-const TYPES = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.42E01F", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-const type = () => TYPES.find((t) => MediaRecorder.isTypeSupported(t));
+const WITH_SOUND = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+const SILENT = ["video/mp4;codecs=avc1.42E01F", "video/webm;codecs=vp9", "video/webm;codecs=vp8"];
+const pick = (list) => list.find((t) => MediaRecorder.isTypeSupported(t));
+const type = () => pick(WITH_SOUND) || pick(SILENT);
 export const canFilm = () => typeof MediaRecorder !== "undefined" && "captureStream" in HTMLCanvasElement.prototype && Boolean(type());
 
 export function makeFilm({ creature, world, story, audio, feet }) {
@@ -14,7 +16,7 @@ export function makeFilm({ creature, world, story, audio, feet }) {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   const stream = canvas.captureStream(30);
-  if (audio?.track) stream.addTrack(audio.track);
+  if (audio?.track && pick(WITH_SOUND)) stream.addTrack(audio.track);
   const recorder = new MediaRecorder(stream, { mimeType: type(), videoBitsPerSecond: 5_000_000 });
   const parts = [];
   recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
@@ -41,6 +43,7 @@ export function makeFilm({ creature, world, story, audio, feet }) {
   recorder.start(500);
   return {
     done,
+    cancel() { at = scenes.length; if (recorder.state !== "inactive") recorder.stop(); },
     frame(dt, stage) {
       if (at >= scenes.length) return;
       t += dt;
