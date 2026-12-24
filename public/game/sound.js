@@ -21,7 +21,7 @@ export function wakeSound() {
       loud.gain.value = 0.55;
       out.connect(loud).connect(ctx.destination);
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {}); // no speakers, no problem
   } catch {}
 }
 function tone(type, from, to, long, gain, delay = 0) {
