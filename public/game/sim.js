@@ -5,6 +5,7 @@
 
 export const DT = 1 / 240;
 export const RUN_SECONDS = 20;
+export const RULES = 2; // add one when the physics or a place changes. Saved best runs are then forgotten, because they'd go differently now
 const GRAVITY = 10;
 const TAU = 6.283185307179586;
 const BALANCE = 30; // how hard the body tries to stay the way up it was drawn, like an inner ear. Walking itself is still all learned

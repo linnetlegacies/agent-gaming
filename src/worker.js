@@ -39,10 +39,13 @@ async function race(request, env, pathname) {
   const page = await env.ASSETS.fetch(new Request(new URL("/", request.url), { headers: request.headers }));
   if (page.status !== 200) return page;
   const title = `${name} ran ${far} m. Can your creature beat it?`;
+  const here = `${new URL(request.url).origin}/race/${who}/${far}`;
   const set = { element: (e) => { e.setAttribute("content", title); } };
   return new HTMLRewriter()
     .on('meta[property="og:title"]', set)
     .on('meta[property="og:description"]', { element: (e) => { e.setAttribute("content", "Draw a creature. It learns to walk, then races. Free, nothing to install."); } })
+    .on('meta[property="og:url"]', { element: (e) => { e.setAttribute("content", here); } })
+    .on('link[rel="canonical"]', { element: (e) => { e.setAttribute("href", here); } })
     .on("title", { element: (e) => { e.setInnerContent(title); } })
     .transform(page);
 }

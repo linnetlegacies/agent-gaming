@@ -1,5 +1,5 @@
 // The game: draw, watch it learn, race, share. Physics is in sim.js, drawing-to-creature in rig.js, learning in learn.js.
-import { DT, RUN_SECONDS, Runner, brainSize } from "./sim.js";
+import { DT, RULES, RUN_SECONDS, Runner, brainSize } from "./sim.js";
 import { ROUNDS } from "./learn.js";
 import { canFilm, makeFilm } from "./film.js";
 import { MAX_LIMBS, PEN, buildRig, sort } from "./rig.js";
@@ -22,11 +22,13 @@ const SAVE = "ss-creatures";
 function saved() {
   try {
     const list = JSON.parse(localStorage.getItem(SAVE));
+    if (Array.isArray(list)) for (const c of list) if (c && c.rules !== RULES) c.best = {}; // it still knows how to walk
     return Array.isArray(list) ? list.filter((c) => { try { return c.id && c.name && c.brains && buildRig(c.drawing); } catch { return false; } }) : null;
   } catch { return null; }
 }
 let pals = saved() || [];
 function remember(c) {
+  c.rules = RULES;
   // Read again first: another tab may have saved one since.
   pals = [c, ...(saved() || pals).filter((p) => p.id !== c.id)].slice(0, 12);
   try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
