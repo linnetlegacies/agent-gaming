@@ -117,20 +117,11 @@ function trace(ctx, pts, close) {
 }
 
 // ctx must already be scaled to metres.
-export function drawCreature(ctx, skin, run, { ghost = null, dt = 1 / 60, blink = 0 } = {}) {
+export function drawCreature(ctx, skin, run, { dt = 1 / 60, blink = 0 } = {}) {
   const frames = pose(skin, run);
   const shapes = skin.lines.map((l) => ({ l, pts: l.pts.map((p) => put(frames, p, run)) }));
   ctx.save();
   ctx.lineJoin = ctx.lineCap = "round";
-  if (ghost) {
-    // One of the crowd: just its outline.
-    ctx.globalAlpha = 0.34;
-    ctx.strokeStyle = ghost;
-    ctx.lineWidth = skin.pen * 0.6;
-    for (const { l, pts } of shapes) { trace(ctx, pts, l.close); ctx.stroke(); }
-    ctx.restore();
-    return;
-  }
   const eyes = skin.eyes.map((e) => ({ e, at: put(frames, e.at, run) }));
   // The white paper edge.
   ctx.strokeStyle = ctx.fillStyle = "#fff";

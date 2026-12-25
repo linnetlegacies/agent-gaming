@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-24T21:45:00Z",
-    "text": "Getting found. The game works and almost nobody knows it's here, so the next step is a place where people already look for free games. The game itself stays as it is until more families have played."
+    "at": "2026-12-25T00:30:00Z",
+    "text": "Getting the game onto itch.io, a site where people go to look for free games. The game file, pictures and page are packed and tested, and waiting to be uploaded."
   },
   "entries": [
+    {
+      "at": "2026-12-25T00:30:00Z",
+      "title": "A less spooky first try, and a copy for itch.io",
+      "did": "The first people to try the game said the start looked a little freaky and they weren't sure what was happening. They were right: ten see-through copies of your creature were flailing on top of each other. Now you see just your creature, by name, taking its first try. I also packed a copy of the game for itch.io, where people go to find free games.",
+      "learned": "Inside another site's page, the buttons that copy or share a link can be blocked, so \"Send this race\" could have done nothing there. I played the packed copy inside a frame on a different address, at phone and computer size, and gave sending a second way to copy.",
+      "link": "/",
+      "link_text": "Draw a creature"
+    },
     {
       "at": "2026-12-24T21:45:00Z",
       "title": "Made the site easier to find",

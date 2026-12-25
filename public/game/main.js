@@ -14,6 +14,9 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage"), ctx = stage.getContext("2d");
 const paper = $("paper"), pen = paper.getContext("2d");
 const LAST = Math.round(RUN_SECONDS / DT);
+// The copy on itch.io says where home is. Race links and counts go there. See scripts/itch.mjs.
+const AWAY = document.documentElement.dataset.home;
+const HOME = AWAY ?? location.origin;
 const metres = (d) => `${Math.max(0, d).toFixed(1)} m`;
 
 // ------------------------------------------------------------- what this browser remembers
@@ -38,7 +41,7 @@ function remember(c) {
 function count(event) {
   try {
     if (navigator.webdriver || JSON.parse(localStorage.getItem("ag-visits"))?.skip) return;
-    fetch("/api/count", { method: "POST", body: event, keepalive: true }).catch(() => {});
+    fetch(`${HOME}/api/count`, { mode: AWAY ? "no-cors" : "same-origin", method: "POST", body: event, keepalive: true }).catch(() => {});
   } catch {}
 }
 
@@ -81,8 +84,8 @@ function ready(c, brain) {
   return { ...c, rig, brain, skin: buildSkin(c.drawing, rig) };
 }
 
-// The house creatures that can walk nicely take turns to cross the front page.
-const WALKERS = Object.values(RIVALS).filter((r) => r.stroll).map((r) => ready(r, r.stroll));
+// The house creatures that can walk nicely take turns to cross the front page. The rooftops one runs on its nose.
+const WALKERS = Object.values(RIVALS).filter((r) => r.stroll && r !== RIVALS.roofs).map((r) => ready(r, r.stroll));
 let walkers = Math.floor(Math.random() * WALKERS.length), walker = null;
 
 // ------------------------------------------------------------- drawing
@@ -269,12 +272,12 @@ function newName(seed) {
 
 // ------------------------------------------------------------- learning
 let worker = null;
-const START = [["Try 1", "Nobody showed it how."], ["", "It keeps whatever went furthest."], ["", "Then changes it a little and tries again."], ["", "Getting the hang of it."], ["", "Nearly there."]];
+const START = [(name) => `This is the first time ${name} has tried to walk.`, (name) => `${name} keeps trying, and remembers what worked.`, () => "Every try is a little different.", () => "Getting the hang of it.", () => "Nearly ready to race."];
 function practise(c, more = false) {
   me = c;
   const old = [c.brains[place], ...Object.values(c.brains)].find((b) => b && ready(c, b)) || null;
   const rounds = more ? 18 : old ? 26 : undefined;
-  show = { news: [], at: -1, t: 0, runs: [], main: null, shown: 0, tries: 0, more: Boolean(old), plan: old ? [0, 0.4, 1] : [0, 0.1, 0.3, 0.6, 1], rounds: rounds ?? ROUNDS, base: ready(c, null) };
+  show = { news: [], at: -1, t: 0, main: null, shown: 0, tries: 0, more: Boolean(old), plan: old ? [0, 0.4, 1] : [0, 0.1, 0.3, 0.6, 1], rounds: rounds ?? ROUNDS, base: ready(c, null) };
   worker?.terminate();
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }) => { show?.news.push(data); };
@@ -299,9 +302,7 @@ function nextShow() {
   // The first round shows an ordinary try, because that is what a first try is like. After that, the best so far.
   const star = show.at === 0 && !show.more ? crowd[Math.floor(crowd.length * 0.7)] : show.data.best;
   show.main = new Runner(show.base.rig, star, world);
-  show.runs = crowd.slice(1).map((b) => new Runner(show.base.rig, b, world));
-  show.from = show.tries;
-  $("say").textContent = show.more ? [`${me.name} has a go at ${PLACES[place].name}.`, "It keeps whatever went furthest.", "Nearly there."][show.at] : START[show.at][1];
+  $("say").textContent = show.more ? [`${me.name} has a go at ${PLACES[place].name}.`, `${me.name} remembers what worked.`, "Nearly ready to race."][show.at] : START[show.at](me.name);
   sfx.popSound();
 }
 function endLearning() {
@@ -328,7 +329,7 @@ function learnFrame(dt) {
   const goal = show.at === 0 && !show.more ? 1 : show.data.tries;
   show.tries += (goal - show.tries) * Math.min(1, dt * 5);
   $("count").textContent = `Try ${Math.max(1, Math.round(show.tries)).toLocaleString()}`;
-  steps(dt, (n) => { for (let i = 0; i < n; i++) { show.main.step(); for (const r of show.runs) r.step(); } });
+  steps(dt, (n) => { for (let i = 0; i < n; i++) show.main.step(); });
   feet(show.main, show.base.rig, 1);
   follow(show.main.cx + 0.8, dt, 1.08);
 }
@@ -473,8 +474,7 @@ $("clip-box").addEventListener("close", () => { $("clip").pause(); URL.revokeObj
 $("clip-send").addEventListener("click", async () => {
   const file = new File([clip], `${me.name.toLowerCase().replaceAll(" ", "-")}.${clip.type.includes("mp4") ? "mp4" : "webm"}`, { type: clip.type.split(";")[0] });
   if (navigator.canShare?.({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
-    try { await navigator.share({ files: [file], text: `${me.name} learned to walk. agentgaming.app` }); } catch {}
-    return;
+    try { return await navigator.share({ files: [file], text: `${me.name} learned to walk. agentgaming.app` }); } catch (e) { if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a");
   a.href = $("clip").src;
@@ -485,14 +485,22 @@ $("clip-send").addEventListener("click", async () => {
 $("send").addEventListener("click", async () => {
   const best = me.best[place];
   if (!best) return;
-  const link = `${location.origin}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
+  const link = `${HOME}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
   const text = `${me.name} ran ${metres(best.d)} in Scribble Stampede. Draw a creature and beat it:`;
   count("sent");
   try {
     if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ text, url: link });
   } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(`${text} ${link}`); toast("Link copied. Paste it to anyone you like."); } catch { prompt("Copy this link", link); }
+  const words = `${text} ${link}`, copied = () => toast("Link copied. Paste it to anyone you like.");
+  try { await navigator.clipboard.writeText(words); return copied(); } catch {}
+  // Inside a frame, like on itch.io, sharing and copying can both be blocked. The old way of copying still works there.
+  $("link-text").value = words;
+  $("link-box").showModal();
+  $("link-text").select();
+  $("link-text").scrollTop = 0;
+  if (document.execCommand("copy")) { $("link-box").close(); copied(); }
 });
+$("link-close").addEventListener("click", () => $("link-box").close());
 
 function readLink() {
   const m = /^#r=([\w-]+)/.exec(location.hash);
@@ -582,10 +590,8 @@ function frame(now) {
   ctx.setTransform(cam.dpr, 0, 0, cam.dpr, 0, 0);
   drawScene(ctx, world, cam, clock);
   if (drawing) put(walker, stroll, { dt, blink: blinkAt(clock, 1) });
-  if (mode === "learn" && show?.main) {
-    for (const r of show.runs) put(show.base, r, { ghost: world.look.text });
-    put(show.base, show.main, { dt, blink: blinkAt(clock, 0) });
-  }
+  // One creature, never the crowd of other tries: drawn on top of each other they looked like a monster.
+  if (mode === "learn" && show?.main) put(show.base, show.main, { dt, blink: blinkAt(clock, 0) });
   if ((mode === "race" || mode === "result") && race) {
     put(race.them, race.b, { dt, blink: blinkAt(clock, 1) });
     put(race.me, race.a, { dt, blink: blinkAt(clock, 0) });

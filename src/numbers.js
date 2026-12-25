@@ -6,6 +6,8 @@ import { isoWeek } from "./week.js";
 export const EVENTS = ["person", "new", "week", "back"];
 // What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video.
 export const PRESSES = ["drew", "raced", "two", "sent", "link", "film"];
+// Where the copy on itch.io runs. What happens there is kept apart, as "itch-drew" and so on. "itch" alone is people who played there.
+export const ITCH = /^https:\/\/[a-z0-9-]+\.itch\.zone$/;
 
 // One row a day, so each count writes one row.
 export class Numbers extends DurableObject {
