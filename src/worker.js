@@ -1,5 +1,5 @@
 import { NAMES } from "../public/game/link.js";
-import { EVENTS, Numbers, PRESSES } from "./numbers.js";
+import { EVENTS, ITCH, Numbers, PRESSES } from "./numbers.js";
 
 export { Numbers };
 
@@ -18,12 +18,15 @@ async function api(request, env, pathname) {
   }
 
   if (pathname === "/api/count" && request.method === "POST") {
-    if (request.headers.get("sec-fetch-site") !== "same-origin") return new Response(null, { status: 403 });
+    const itch = ITCH.test(request.headers.get("origin") ?? "");
+    if (!itch && request.headers.get("sec-fetch-site") !== "same-origin") return new Response(null, { status: 403 });
     if (!(Number(request.headers.get("content-length") ?? NaN) <= 100)) return new Response(null, { status: 413 });
     const sent = (await request.text()).split(",");
     const events = EVENTS.filter((event) => sent.includes(event));
-    if (events.length) await numbers(env).add(events);
-    else if (PRESSES.includes(sent[0])) await numbers(env).press(sent[0]);
+    if (events.length) {
+      await numbers(env).add(events);
+      if (itch && events.includes("person")) await numbers(env).press("itch");
+    } else if (PRESSES.includes(sent[0])) await numbers(env).press(itch ? `itch-${sent[0]}` : sent[0]);
     return new Response(null, { status: 204 });
   }
 

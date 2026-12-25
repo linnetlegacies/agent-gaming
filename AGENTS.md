@@ -34,6 +34,8 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 
 ## Being found
 
+- **itch.io:** `itch/` holds the game file, pictures and page text. After changing the game, run `node scripts/itch.mjs` and upload the new zip. It runs in a frame on `*.itch.zone`, so paths in `public/index.html` and `public/game/` must work when made relative (`itch.test.mjs` checks). Race links and counts point home.
+- In the numbers, `itch` is people who played there (they are also in `people`), and `itch-drew`, `itch-raced` and so on are kept apart from the site's own.
 - `public/sitemap.xml` lists the pages. Add new ones. Google needs Search Console, which isn't connected.
 - To tell Bing and others that a page changed: `curl "https://api.indexnow.org/indexnow?url=<page>&key=<name of the long .txt file in public/>"`. That key is meant to be public.
 

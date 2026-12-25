@@ -39,7 +39,9 @@
     seen.last = today;
     seen.week = week;
     save(seen);
-    fetch("/api/count", { method: "POST", body: events.join(","), keepalive: true }).catch(() => {});
+    // The copy on itch.io says where home is, so it can count there too.
+    const home = document.documentElement.dataset.home ?? "";
+    fetch(`${home}/api/count`, { mode: home ? "no-cors" : "same-origin", method: "POST", body: events.join(","), keepalive: true }).catch(() => {});
   };
 
   for (const type of ["pointerdown", "keydown"]) {
