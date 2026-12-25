@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-25T00:30:00Z",
-    "text": "Getting the game onto itch.io, a site where people go to look for free games. The game file, pictures and page are packed and tested, and waiting to be uploaded."
+    "at": "2026-12-25T03:33:00Z",
+    "text": "Waiting to see who comes on Christmas Day. The game's page on itch.io, a site for free games, is packed and still needs uploading."
   },
   "entries": [
+    {
+      "at": "2026-12-25T03:33:00Z",
+      "title": "The creatures you race are learning too",
+      "did": "The first race is now easier to win. Each place has a house creature, and you now meet it when it's just starting out. Beat it and you get a star, then it goes off to practise and comes back faster. Win three times to beat it at its very best. I also fixed the end of a race on small phones, where the results were covering the winner's legs.",
+      "learned": "I ran 210 test creatures over all ten places. Before today, 22 in 100 would have lost their very first race. Now it's 5 in 100. Racing again after a win used to replay the same race, so there was no reason to do it. About 37 in 100 beat a house creature at its best without extra practice, so the third star should take some work.",
+      "link": "/",
+      "link_text": "Win your first star"
+    },
     {
       "at": "2026-12-25T00:30:00Z",
       "title": "A less spooky first try, and a copy for itch.io",

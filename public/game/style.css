@@ -60,9 +60,12 @@ body.versus #hops2 { left: 75%; }
 @keyframes rise { from { transform: translate(-50%, 60%); } }
 #verdict { margin: 0; font: 400 clamp(27px, 7.6vw, 36px)/1.08 var(--shown); text-wrap: balance; }
 #detail { margin: 8px 0 16px; font-weight: 500; }
+#stars { margin: -4px 0 16px; font-weight: 500; }
+#stars b { display: block; font-size: 34px; line-height: 1.1; letter-spacing: 4px; color: #e79a00; }
 #result .big { margin: 0 auto; }
 .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; }
 .row button { min-height: 52px; border-radius: 15px; background: #eef0f6; font-size: 15px; line-height: 1.15; padding: 6px 8px; }
+.row button.next { background: #ffd23f; }
 .row button:active { background: #dfe2ec; }
 #tomorrow { margin: 14px 0 0; font-size: 15px; font-weight: 500; color: #5b6075; }
 

@@ -37,6 +37,16 @@ function remember(c) {
   try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
 }
 
+// How often each place's house creature has been beaten: 0 to 3 stars. It practises after each defeat and comes back faster.
+const STARS = "ss-stars", STAGES = ["start", "brain", "champ"];
+let stars = {};
+try { stars = JSON.parse(localStorage.getItem(STARS)) || {}; } catch {}
+const starsAt = (id) => Math.max(0, Math.min(3, Math.floor(Number(stars[id])) || 0));
+const starRow = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+function house(id) {
+  const stage = Math.min(2, starsAt(id));
+  return ready({ ...RIVALS[id], house: true, stage }, RIVALS[id][STAGES[stage]]);
+}
 // Counts a few button presses, with nothing about who pressed them.
 function count(event) {
   try {
@@ -67,14 +77,14 @@ function setMode(m) {
   document.body.classList.toggle("versus", m === "race" && Boolean(race?.two));
   $("result").hidden = m !== "result";
   $("skip").hidden = true;
-  if (m === "draw") refreshDraw();
+  if (m === "draw") { refreshDraw(); $("draw").scrollTop = 0; scrollTo(0, 0); }
 }
 function setPlace(id) {
   place = id;
   world = makeWorld(id);
   document.documentElement.style.setProperty("--text", world.look.text);
   document.querySelector("meta[name=theme-color]").content = world.look.sky;
-  rival = challenge && challenge.place === id ? challenge : ready({ ...RIVALS[id], house: true }, RIVALS[id].brain);
+  rival = challenge && challenge.place === id ? challenge : house(id);
   stroll = null;
 }
 // A creature with its bones and skin worked out, ready to run.
@@ -220,7 +230,8 @@ function refreshDraw() {
   const open = first ? [place] : [...new Set([...(challenge ? [challenge.place] : []), placeFor(today), placeFor(today - 1), placeFor(today - 2)])];
   $("places").replaceChildren(...open.map((id) => {
     const b = document.createElement("button");
-    b.textContent = id === placeFor(today) ? `Today: ${PLACES[id].name}` : PLACES[id].name;
+    b.textContent = (id === placeFor(today) ? `Today: ${PLACES[id].name}` : PLACES[id].name) + (starsAt(id) ? ` ${"★".repeat(starsAt(id))}` : "");
+    if (starsAt(id)) b.setAttribute("aria-label", `${PLACES[id].name}, ${starsAt(id)} of 3 stars`);
     b.setAttribute("aria-pressed", String(id === place));
     b.addEventListener("click", () => { setPlace(id); refreshDraw(); });
     return b;
@@ -340,6 +351,7 @@ function startRace() {
   count(first ? "two" : "raced");
   const mine = ready(me, me.brains[place]);
   const them = first ? ready(first, first.brains[place]) : rival;
+  if (them.house && them.stage) count("rematch");
   race = {
     me: mine, them, two: Boolean(first), n: 0, wait: 1.5, over: 0,
     a: new Runner(mine.rig, mine.brain, world), b: new Runner(them.rig, them.brain, world),
@@ -348,7 +360,9 @@ function startRace() {
   setMode("race");
   $("track-me").style.backgroundImage = `url(${thumb(me.drawing).toDataURL()})`;
   $("track-them").style.backgroundImage = `url(${thumb(them.drawing).toDataURL()})`;
-  $("say").textContent = `${me.name} against ${them.name}`;
+  race.title = !them.house ? `${me.name} against ${them.name}`
+    : [`${them.name} is just learning too.`, `${them.name} has been practising.`, `${them.name} is at its very best.`][them.stage];
+  $("say").textContent = race.title;
   pips();
   cam.x = 1.2;
 }
@@ -397,7 +411,7 @@ function raceFrame(dt) {
     feet(r.b, r.them.rig, r.two ? 1 : 0.3);
     const left = Math.ceil((LAST - r.n) * DT);
     $("count").textContent = r.two ? left : metres(r.a.distance);
-    $("say").textContent = r.two ? `${r.me.name} ${metres(r.a.distance)}, ${r.them.name} ${metres(r.b.distance)}` : left > 17 ? `${r.me.name} against ${r.them.name}` : `${left} seconds left`;
+    $("say").textContent = r.two ? `${r.me.name} ${metres(r.a.distance)}, ${r.them.name} ${metres(r.b.distance)}` : left > 17 ? r.title : `${left} seconds left`;
     const top = Math.max(12, r.a.distance, r.b.distance) * 1.04;
     $("track-me").style.left = `${(Math.max(0, r.a.distance) / top) * 100}%`;
     $("track-them").style.left = `${(Math.max(0, r.b.distance) / top) * 100}%`;
@@ -429,6 +443,21 @@ function finish() {
   $("verdict").textContent = won ? `${mine.name} wins ${by}!` : `${them.name} wins ${by}.`;
   $("detail").textContent = two ? `${mine.name} ran ${metres(d)}. ${them.name} ran ${metres(b.distance)}.`
     : `${mine.name} ran ${metres(d)}.${record && before > 0 ? ` That beats its old best of ${metres(before)}.` : before > 0 && !record ? ` Its best here is ${metres(before)}.` : ""}${won ? "" : mine.rig.limbs ? " Different legs might help, or more practice." : " Legs might help."}`;
+  // Beating the house creature earns a star, and it comes back faster.
+  const star = Boolean(won && them.house && them.stage === starsAt(place));
+  if (star) {
+    stars = { ...stars, [place]: them.stage + 1 };
+    try { localStorage.setItem(STARS, JSON.stringify(stars)); } catch {}
+    rival = house(place);
+    if (them.stage === 2) count("champ");
+  }
+  $("stars").hidden = !them.house;
+  $("stars-row").textContent = starRow(starsAt(place));
+  $("stars-row").setAttribute("aria-label", `${starsAt(place)} of 3 stars`);
+  $("stars-say").textContent = star ? [`${them.name} has gone off to practise. Race it again?`, `${them.name} is practising even harder. One star to go.`, `That was ${them.name} at its very best. You have every star here!`][them.stage]
+    : starsAt(place) === 3 ? "You have every star here." : `Beat ${them.name} for the next star.`;
+  $("again").textContent = star && them.stage < 2 ? `Race ${them.name} again` : "Race again";
+  $("again").classList.toggle("next", star && them.stage < 2);
   $("send").textContent = "Send this race";
   const next = PLACES[placeFor(dayNumber() + 1)];
   $("tomorrow").textContent = `Tomorrow: ${next.name}. ${next.say}`;
@@ -572,7 +601,7 @@ function frame(now) {
 
   const drawing = mode === "draw";
   const base = Math.min(cam.w / 5.6, cam.h / 6.4);
-  const line = cam.h * (drawing ? 0.9 : mode === "result" ? 0.36 : 0.76);
+  const line = cam.h * (drawing ? 0.9 : mode === "result" ? Math.max(0.2, Math.min(0.36, 1 - ($("result").offsetHeight + 16) / cam.h)) : 0.76);
   cam.line += (line - cam.line) * Math.min(1, dt * 7);
   if (!cam.started) { cam.line = line; cam.started = true; }
   cam.z = base * (drawing ? 0.8 : cam.zoom ?? 1);
