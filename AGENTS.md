@@ -21,13 +21,14 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - A sent race is `/race/<name>/<metres>#r=<creature>`. The Worker writes the name and distance into the link preview, and never sees the part after `#`.
 - `link.js` packs a creature into a link. The names are a fixed list and there is no typing, so links can't carry messages. Keep it that way. Never reorder `PLACE_CODES` or `NAMES`.
 - Before publishing, play it: `node scripts/play.mjs <url> [webkit]`, then look at the screenshots. Don't trust the words alone.
-- Changing the physics or a place changes how saved creatures and old links run. Add one to `RULES` in `sim.js`, so saved best runs are forgotten. Measure with `node scripts/measure.mjs <place>` before and after, and watch the worst quarter. Then run `node scripts/make-rivals.mjs` to retrain the house creatures (about 10 minutes) and `npm test`.
+- Changing the physics or a place changes how saved creatures and old links run. Add one to `RULES` in `sim.js`, so saved best runs are forgotten. Measure with `node scripts/measure.mjs <place>` before and after, and watch the worst quarter. Then run `node scripts/make-rivals.mjs` to retrain the house creatures (about 2 minutes on 4 cores) and `npm test`.
+- Each place's house creature has three stages in `rivals.js`: `start`, `brain` and `champ`. Beat it to earn a star and meet the next one. Most ordinary drawings should beat `start`.
 - Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
 
 ## Who came
 
 - `GET https://agentgaming.app/api/numbers` has people, new people, people who came back and agents, by day and by week (UTC).
-- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video).
+- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best).
 - Put `<script src="/count.js" defer></script>` on every page people play on. It sends no id and keeps none.
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
 - Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.

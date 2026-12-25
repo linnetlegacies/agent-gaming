@@ -4,8 +4,9 @@ import { isoWeek } from "./week.js";
 // How many people play, without knowing who anyone is.
 // Browsers send only words from this list. No ids, cookies, addresses or names are sent or kept.
 export const EVENTS = ["person", "new", "week", "back"];
-// What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video.
-export const PRESSES = ["drew", "raced", "two", "sent", "link", "film"];
+// What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video,
+// raced a house creature that had practised (rematch), beat one at its very best (champ).
+export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ"];
 // Where the copy on itch.io runs. What happens there is kept apart, as "itch-drew" and so on. "itch" alone is people who played there.
 export const ITCH = /^https:\/\/[a-z0-9-]+\.itch\.zone$/;
 

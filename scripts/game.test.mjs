@@ -71,8 +71,13 @@ for (let i = 0; i < 400; i++) {
 for (const place of Object.keys(PLACES)) {
   const r = RIVALS[place], rig = buildRig(r.drawing);
   assert.ok(NAMES.includes(r.name), `${r.name} can travel in a link`);
-  assert.equal(r.brain.length, brainSize(rig));
-  assert.ok(new Runner(rig, r.brain, makeWorld(place)).run(20) > 5, `${r.name} gets somewhere on ${place}`);
+  // It gets faster each time it is beaten.
+  const [start, mid, champ] = [r.start, r.brain, r.champ].map((brain) => {
+    assert.equal(brain.length, brainSize(rig));
+    return new Runner(rig, brain, makeWorld(place)).run(20);
+  });
+  assert.ok(start > 5, `${r.name} gets somewhere on ${place}`);
+  assert.ok(mid > start * 1.2 && champ > mid * 1.1, `${r.name} improves on ${place}: ${start}, ${mid}, ${champ}`);
 }
 assert.equal(placeFor(dayNumber(new Date(2026, 11, 24, 9))), "roofs");
 assert.equal(placeFor(dayNumber(new Date(2026, 11, 25, 0, 1))), "snow");
