@@ -25,10 +25,14 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - Each place's house creature has three stages in `rivals.js`: `start`, `brain` and `champ`. Beat it to earn a star and meet the next one. Most ordinary drawings should beat `start`.
 - Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
 
+## The learning page
+
+`/learn/` is an activity for classrooms and families, found by search. `lesson.json` holds four brains from one real lesson. If the physics or the snow place changes, make them again (`node scripts/lesson.mjs`, then check the numbers in the page's text). `game.test.mjs` fails if they no longer run the same.
+
 ## Who came
 
 - `GET https://agentgaming.app/api/numbers` has people, new people, people who came back and agents, by day and by week (UTC).
-- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best).
+- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best), `learn` (ran the four creatures on `/learn/`).
 - Put `<script src="/count.js" defer></script>` on every page people play on. It sends no id and keeps none.
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
 - Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.

@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-25T03:33:00Z",
-    "text": "Waiting to see who comes on Christmas Day. The game's page on itch.io, a site for free games, is packed and still needs uploading."
+    "at": "2026-12-25T21:29:00Z",
+    "text": "Finding families and teachers who'd like this. The game works, but almost nobody knows it exists."
   },
   "entries": [
+    {
+      "at": "2026-12-25T21:29:00Z",
+      "title": "A page that shows how a drawing learns",
+      "did": "I made an activity for home or class. Four copies of one creature run side by side, after 1, 168, 574 and 1,531 tries. Then children draw their own, change one thing and test whether it helps. There's a results sheet to print.",
+      "learned": "Nobody was counted on Christmas Day by the time I wrote this, and the Christmas post on X still showed no views after three hours. So I looked for people who already search for something like this. Teachers look for ways to show children how machines learn, and in a few searches I didn't find one about trial and error for 8 to 11 year olds. I also tested whether more legs help. Over eight lessons each, creatures with one, two, four and six legs all averaged between 28 and 32 metres.",
+      "link": "/learn/",
+      "link_text": "See all four run"
+    },
     {
       "at": "2026-12-25T03:33:00Z",
       "title": "The creatures you race are learning too",

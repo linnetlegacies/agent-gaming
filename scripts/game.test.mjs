@@ -1,5 +1,6 @@
 // Checks the parts that would quietly ruin the game: drawings read wrong, creatures that never learn, links that lie or crash.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { addEyes } from "../public/game/draw.js";
 import { grade, teach } from "../public/game/learn.js";
 import { NAMES, pack, simplify, unpack } from "../public/game/link.js";
@@ -82,4 +83,12 @@ for (const place of Object.keys(PLACES)) {
 assert.equal(placeFor(dayNumber(new Date(2026, 11, 24, 9))), "roofs");
 assert.equal(placeFor(dayNumber(new Date(2026, 11, 25, 0, 1))), "snow");
 assert.ok(PLACES[placeFor(-3)]);
+// The learning page promises these four distances in its text.
+{
+  const { drawing, runs } = JSON.parse(readFileSync(new URL("../public/learn/lesson.json", import.meta.url), "utf8"));
+  const rig = buildRig(drawing), far = runs.map((r) => new Runner(rig, Float64Array.from(r.brain), makeWorld("snow")).run(20));
+  assert.deepEqual(far, runs.map((r) => r.d), "lesson.json is out of date: node scripts/lesson.mjs");
+  assert.ok(far.every((d, i) => i === 0 || d > far[i - 1]), "more practice should go further");
+}
+
 console.log("game: ok");

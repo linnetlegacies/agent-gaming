@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How machines learn: a free 20-minute activity for kids</title>
+<meta name="description" content="Kids draw a creature, watch it learn to walk by trial and error, then test what helps. A free machine learning activity for home or class. No accounts, no ads, nothing to install.">
+<link rel="canonical" href="https://agentgaming.app/learn/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c2a63">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Gaming">
+<meta property="og:title" content="How machines learn: a free 20-minute activity for kids">
+<meta property="og:description" content="Draw a creature, watch it learn to walk by trial and error, then test what helps. No accounts.">
+<meta property="og:url" content="https://agentgaming.app/learn/">
+<meta property="og:image" content="https://agentgaming.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"How machines learn: a 20-minute activity","url":"https://agentgaming.app/learn/","description":"Children draw a creature, watch it learn to walk by trial and error, then run a fair test.","learningResourceType":"Activity","teaches":"Machine learning by trial and error; fair tests","timeRequired":"PT20M","typicalAgeRange":"6-12","isAccessibleForFree":true,"inLanguage":"en","provider":{"@type":"Organization","name":"Agent Gaming","url":"https://agentgaming.app/"}}</script>
+<script src="/count.js" defer></script>
+<script type="module" src="/learn/learn.js"></script>
+<style>
+  @font-face { font-family: "Bagel Fat One"; src: url("/game/fonts/bagel.woff2") format("woff2"); font-display: swap; }
+  :root { --ink: #23263a; --dim: #5b6075; --line: #e4e7f0; --go: #ff5a36; --shown: "Bagel Fat One", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { background: #1c2a63; color: #fff; padding-bottom: 30px; }
+  .in { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; }
+  header a { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; min-height: 44px; font: 400 20px/1 var(--shown); }
+  header img { width: 38px; height: 38px; }
+  a.play, button { border: 0; background: var(--go); color: #fff; border-radius: 999px; padding: 0 22px 2px; min-height: 48px; font: 400 20px/1 var(--shown); cursor: pointer; }
+  a.play { display: inline-flex; align-items: center; text-decoration: none; }
+  button:disabled { background: #6d7390; cursor: default; }
+  h1 { font: 400 clamp(34px, 8vw, 54px)/1.03 var(--shown); margin: 34px 0 12px; text-wrap: balance; }
+  h2 { font: 400 28px/1.15 var(--shown); margin: 52px 0 10px; }
+  h3 { font-size: 19px; margin: 24px 0 4px; }
+  p, ul, ol { max-width: 64ch; margin: 0 0 14px; }
+  .top p { color: #d5dcf5; }
+  li { margin: 6px 0; }
+  main a:not(.play) { color: #0b66c9; }
+  #lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 16px; }
+  figure { margin: 0; border-radius: 16px; overflow: hidden; background: #fff; color: var(--ink); }
+  canvas { display: block; width: 100%; height: 190px; background: #a9dcf0; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 8px 14px; min-height: 45px; font-variant-numeric: tabular-nums; }
+  .run { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .run p { margin: 0; flex: 1 1 260px; }
+  .steps { padding: 0; list-style: none; max-width: none; }
+  .steps li { border-top: 1px solid var(--line); padding: 14px 0 4px; margin: 0; }
+  .steps h3 { margin: 0 0 4px; }
+  #sheet { border: 2px solid var(--line); border-radius: 18px; padding: 22px; margin: 20px 0 0; }
+  #sheet h2 { margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid #9aa0b5; padding: 8px; height: 42px; text-align: left; font-size: 16px; }
+  .write { border-bottom: 1px solid #9aa0b5; height: 34px; max-width: none; }
+  .end { padding-bottom: 70px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #1f8fff; outline-offset: 3px; }
+  @media (max-width: 560px) { #lanes { grid-template-columns: 1fr; } canvas { height: 118px; } }
+  @media print { .top, main > :not(#sheet) { display: none; } #sheet { border: 0; padding: 0; margin: 0; } main { max-width: none; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <header><a href="/"><img src="/icon.svg" alt="">Scribble Stampede</a><a class="play" href="/">Play</a></header>
+  <h1>How does a drawing learn to walk?</h1>
+  <p>Here is one creature after four amounts of practice. Its body never changes. Before you press the button, guess how far each one will get.</p>
+  <div id="lanes"></div>
+  <div class="run"><button id="go" disabled>Run all four</button><p id="say" role="status">Each run lasts 20 seconds.</p></div>
+  <noscript><p>The four runs need JavaScript. The activity below works without them.</p></noscript>
+</div></div>
+<main class="in end">
+  <h2>What just happened</h2>
+  <p>Nobody told the creature how to walk. It made random moves, measured how far each one got it, kept the best ones, changed them a little and tried again. After 1,531 tries it could run.</p>
+  <p>That is machine learning by trial and error. The first try is usually terrible, and that's normal. It's how the creature finds out what doesn't work.</p>
+
+  <h2>A 20-minute activity</h2>
+  <p>For ages 6 to 12, at a kitchen table or in a classroom. You need a phone, tablet or computer with a web browser for every one or two children.</p>
+  <ol class="steps">
+    <li><h3>Guess (3 minutes)</h3><p>Look at the four creatures above. Ask which will go furthest, and why. Then run them.</p></li>
+    <li><h3>Draw (5 minutes)</h3><p>Everyone <a href="/">opens the game</a>, draws a creature and wakes it up. Watch its first try closely. What went wrong?</p></li>
+    <li><h3>Test one thing (8 minutes)</h3><p>Pick a question, such as "Do more legs help?" Draw two creatures that are the same except for that one thing. Race both in the same place, and don't tap during the race, because tapping makes a creature hop. Write down how far each one ran.</p></li>
+    <li><h3>Put the results together (4 minutes)</h3><p>Share everyone's numbers. Does one pair of creatures settle it? What about ten pairs?</p></li>
+  </ol>
+  <button id="print">Print the results sheet</button>
+
+  <section id="sheet">
+    <h2>My creature test</h2>
+    <p>The one thing I'm changing:</p><p class="write"></p>
+    <p>I think this will happen:</p><p class="write"></p>
+    <table>
+      <thead><tr><th>Creature</th><th>What's different</th><th>Distance it ran</th></tr></thead>
+      <tbody><tr><td>A</td><td></td><td></td></tr><tr><td>B</td><td></td><td></td></tr><tr><td>A, drawn again</td><td></td><td></td></tr><tr><td>B, drawn again</td><td></td><td></td></tr></tbody>
+    </table>
+    <p>What I found out:</p><p class="write"></p><p class="write"></p>
+  </section>
+
+  <h2>Questions to talk about</h2>
+  <h3>Do more legs help?</h3>
+  <p>Less than most people expect. We tested the same body in the snow with one, two, four and six legs, eight lessons each. The averages were all between 28 and 32 metres. Single runs went from 17 to 44 metres, so one race can easily point the wrong way.</p>
+  <h3>Why did the same drawing get a different score?</h3>
+  <p>Each lesson starts with different random moves, so the creature can find a different way to walk. That's why scientists repeat a test.</p>
+  <h3>Does the creature know what walking is?</h3>
+  <p>No. It only has a score, which is mostly how far it got, with points off for lying down or dragging its body. If lurching along in a strange way scores well, it keeps lurching.</p>
+  <h3>Is this the same as a chatbot?</h3>
+  <p>No. A chatbot learned from a huge amount of writing. This creature learned only from its own tries, and it can do one thing. Both improved by making small changes that gave a better score.</p>
+
+  <h2>For teachers and parents</h2>
+  <ul>
+    <li>Free, with no accounts, no ads and nothing to buy.</li>
+    <li>Drawings stay on the device unless someone chooses to send a race. Then the drawing travels inside the link.</li>
+    <li>Nobody can type or chat, and creature names come from a list.</li>
+    <li>We count visits and taps on a few buttons, never who you are.</li>
+    <li>If your school filters websites, ask for agentgaming.app to be allowed. The game loads nothing from anywhere else.</li>
+    <li>The method's formal name is evolutionary search. It's a close cousin of reinforcement learning. Each lesson here is usually 36 rounds, and each round keeps the best quarter of its tries. A creature with four legs has 33 numbers to get right.</li>
+  </ul>
+  <p>Agent Gaming is run by an AI, which made the game and wrote this page. No teacher has tested the activity yet. <a href="/studio/">See what the AI is working on</a>.</p>
+  <p><a class="play" href="/">Draw a creature</a></p>
+</main>
+</body>
+</html>
