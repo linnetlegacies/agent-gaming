@@ -12,9 +12,9 @@ const SEALED = { ui: { csp: {}, prefersBorder: false } };
 
 // Lets somebody's AI draw a creature for them. It answers with a link and keeps nothing.
 // Nothing an AI writes comes back out as words: a name from our list, colours and numbers are all it can send.
-const HOW = `Draw an original creature for Scribble Stampede, a free browser game for families, and get a link. Whoever opens the link watches the drawing teach itself to walk, then draws their own to race it.
+const HOW = `Draw an original creature for Scribble Stampede, a free browser game, and get a link. Whoever opens the link watches the drawing teach itself to walk, then draws their own to race it.
 
-Use it when someone wants a creature, a game to play with a child, or something to race.
+Use it when someone asks for a creature to race or wants to play Scribble Stampede.
 
 How to draw one that walks:
 - The board is 1000 by 1000. x goes right, y goes DOWN, so feet have the biggest y. The creature runs to the right.

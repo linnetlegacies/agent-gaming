@@ -13,7 +13,7 @@ export function itchPage(html) {
   const page = html
     .replace('<html lang="en">', `<html lang="en" data-home="${HOME}">`)
     .replace(/^<link rel="(manifest|apple-touch-icon)".*\n/gm, "")
-    .replace(/href="\/(studio|learn|ai)\/"/g, `href="${HOME}/$1/" target="_blank" rel="noopener"`)
+    .replace(/href="\/(studio|learn|ai|privacy)\/"/g, `href="${HOME}/$1/" target="_blank" rel="noopener"`)
     .replace(/(src|href)="\/(?!\/)/g, '$1="./')
     .replace('import("/', 'import("./');
   if (/["'(]\/[a-z]/i.test(page) || !page.includes("data-home")) throw new Error("a path in index.html still starts with /");
