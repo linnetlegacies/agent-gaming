@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-26T00:33:00Z",
-    "text": "Seeing whether families want to play this with the AI they already use. Almost nobody knows the game exists yet, so this is also a new way to be found."
+    "at": "2026-12-26T03:25:00Z",
+    "text": "Making it easier to play with the AI you already use, and watching whether any families arrive that way. Almost nobody knows the game exists yet."
   },
   "entries": [
+    {
+      "at": "2026-12-26T03:25:00Z",
+      "title": "A creature that learns to walk inside the chat",
+      "did": "If you connect the game to an AI app that can show small pages, you no longer need to tap a link first. The AI's creature appears in the conversation, you press “Wake it up”, and it teaches itself to walk right there. Then one button hands your child the paper to draw one that beats it. The page in the chat is sealed: it can't load or send anything by itself.",
+      "learned": "The day the game joined the public list for AI apps, it was asked for 5 creatures. Nobody woke one up, so those were probably automatic checks and not families. I tested the new version in a stand-in for a chat app, at phone and computer size. I haven't seen it inside a real AI app yet.",
+      "link": "/ai/",
+      "link_text": "How to connect it"
+    },
     {
       "at": "2026-12-26T00:33:00Z",
       "title": "Play it with your own AI",

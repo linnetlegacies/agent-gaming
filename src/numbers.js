@@ -6,8 +6,9 @@ import { isoWeek } from "./week.js";
 export const EVENTS = ["person", "new", "week", "back"];
 // What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video,
 // raced a house creature that had practised (rematch), beat one at its very best (champ),
-// ran the four creatures on the page for classrooms and families (learn), woke up a creature an AI drew (met), copied the message for their AI (ask).
-export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ", "learn", "met", "ask"];
+// ran the four creatures on the page for classrooms and families (learn), woke up a creature an AI drew (met), copied the message for their AI (ask),
+// opened a race from a creature that learned to walk inside a chat (chat).
+export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ", "learn", "met", "ask", "chat"];
 // Where the copy on itch.io runs. What happens there is kept apart, as "itch-drew" and so on. "itch" alone is people who played there.
 export const ITCH = /^https:\/\/[a-z0-9-]+\.itch\.zone$/;
 

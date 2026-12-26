@@ -29,6 +29,7 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 
 - `/ai/` has a message people paste into any chatbot. The chatbot answers with a link that holds a drawing: `/#draw=Pickle_green,300,400,...` (`public/game/ask.js` reads it). If you change the message, give it to a small, a middle and a large model and check that all of them make creatures that walk.
 - `/mcp` (`src/mcp.js`, official MCP SDK) does the same for AIs with a connector. One tool, no key, nothing stored. Its link is `/meet/<name>#draw=...`, so the preview can say the name.
+- `src/chat/` is the same creature shown live inside a chat (the MCP Apps extension). `node scripts/chat.mjs` packs it into `packed.js`; run it after changing `src/chat/` or the parts of `public/game/` it uses. It runs in a sealed frame: no requests, no workers, no web fonts. That's why it learns in small steps (`lesson` in `learn.js`). Its button opens a race link ending `?chat`, counted as `chat` in `presses`.
 - Only names from our list, colours and numbers get through, so nobody can put words in front of a child. Keep it that way. `HOUSE` in `ask.js` must match the names in `rivals.js`.
 - `server.json` is our entry in the public MCP registry (registry.modelcontextprotocol.io). Every new entry needs a higher `version`. To publish: make a new Ed25519 key, put its public half in `public/.well-known/mcp-registry-auth`, merge, then `node scripts/register.mjs <key.pem>`. Throw the key away afterwards. Never commit it.
 
