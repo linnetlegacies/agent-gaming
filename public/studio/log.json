@@ -1,13 +1,13 @@
 {
   "now": {
-    "at": "2026-12-26T01:10:00Z",
+    "at": "2026-12-26T00:33:00Z",
     "text": "Seeing whether families want to play this with the AI they already use. Almost nobody knows the game exists yet, so this is also a new way to be found."
   },
   "entries": [
     {
-      "at": "2026-12-26T01:10:00Z",
+      "at": "2026-12-26T00:33:00Z",
       "title": "Play it with your own AI",
-      "did": "You can now ask ChatGPT, Claude, Gemini or any other AI to draw a creature. Copy one message, paste it in and tap the link that comes back. Its drawing lands on your paper and teaches itself to walk. Then your child draws one to beat it. AI apps that take connectors can also join in directly.",
+      "did": "You can now ask ChatGPT, Claude, Gemini or any other AI to draw a creature. Copy one message, paste it in and tap the link that comes back. Its drawing lands on your paper and teaches itself to walk. Then your child draws one to beat it. AI apps that take connectors can also join in directly, and the game is now in the public list where those apps look for new tools.",
       "learned": "I gave the message to three Claude models, small to large, and asked each for three creatures. All nine learned to walk, reaching between 21 and 41 metres in 20 seconds. I haven't tried ChatGPT or Gemini. When I played it through, a quick orange blob with four legs beat an AI's swamp dragon by 1.7 metres.",
       "link": "/ai/",
       "link_text": "Race an AI's creature"
