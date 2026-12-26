@@ -6,6 +6,7 @@ import { MAX_LIMBS, PEN, buildRig, sort } from "./rig.js";
 import { INKS, addEyes, buildSkin, drawCreature, paintDrawing } from "./draw.js";
 import { PLACES, dayNumber, makeWorld, placeFor } from "./worlds.js";
 import { HOPS, MAX_EYES, MAX_LINES, NAMES, pack, simplify, unpack } from "./link.js";
+import { fromWords } from "./ask.js";
 import { drawScene, drawWeather } from "./scene.js";
 import * as sfx from "./sound.js";
 import { RIVALS } from "./rivals.js";
@@ -216,7 +217,7 @@ const inkButtons = INKS.map((c, i) => {
 });
 const eyeButton = button($("tools"), "tool", "Add an eye", ICONS.eye, () => { eyeTool = !eyeTool; tools(); if (eyeTool) toast("Tap the paper to add an eye."); });
 button($("tools"), "tool", "Undo", ICONS.undo, () => { if (undo.length) { [lines, eyes] = undo.pop(); look(); } }).dataset.needs = 1;
-button($("tools"), "tool", "Clear the paper", ICONS.bin, () => { if (lines.length || eyes.length) { keepUndo(); lines = []; eyes = []; editing = null; look(); } }).dataset.needs = 1;
+button($("tools"), "tool", "Clear the paper", ICONS.bin, () => { if (lines.length || eyes.length) { keepUndo(); lines = []; eyes = []; editing = null; refreshDraw(); } }).dataset.needs = 1;
 function tools() {
   inkButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(!eyeTool && i === ink)));
   eyeButton.setAttribute("aria-pressed", String(eyeTool));
@@ -226,6 +227,7 @@ function refreshDraw() {
   const today = dayNumber();
   $("lead").textContent = first ? `Your turn. Draw something to race ${first.name}.`
     : challenge && place === challenge.place ? `${challenge.name} ran ${metres(challenge.d)}. Can you beat it?`
+    : editing?.ai && !Object.keys(editing.brains).length ? `An AI drew ${editing.name}. It can't walk yet.`
     : "Draw a creature. It learns to walk.";
   const open = first ? [place] : [...new Set([...(challenge ? [challenge.place] : []), placeFor(today), placeFor(today - 1), placeFor(today - 2)])];
   $("places").replaceChildren(...open.map((id) => {
@@ -270,7 +272,8 @@ $("wake").addEventListener("click", () => {
   me = editing ? { ...editing, drawing, brains: same ? editing.brains : {}, best: {} }
     : { id: `${Date.now()}-${seed}`, drawing, name: newName(seed), brains: {}, best: {} };
   editing = null;
-  count("drew");
+  count(me.ai ? "met" : "drew");
+  if (location.hash.startsWith("#draw=")) history.replaceState(null, "", "/"); // it's saved here now
   practise(me);
 });
 
@@ -459,6 +462,11 @@ function finish() {
   $("again").textContent = star && them.stage < 2 ? `Race ${them.name} again` : "Race again";
   $("again").classList.toggle("next", star && them.stage < 2);
   $("send").textContent = "Send this race";
+  // One an AI drew is waiting for someone to draw it a rival.
+  const guest = Boolean(me.ai && !two);
+  $("two").textContent = guest ? `Draw one to race ${me.name}` : "Race someone here";
+  $("two").classList.toggle("next", guest);
+  if (guest) $("again").classList.remove("next");
   const next = PLACES[placeFor(dayNumber() + 1)];
   $("tomorrow").textContent = `Tomorrow: ${next.name}. ${next.say}`;
   if (them === challenge) history.replaceState(null, "", "/"); // raced it, so a reload goes back to today's place
@@ -476,7 +484,7 @@ $("fix").addEventListener("click", () => {
 });
 function blank() { lines = []; eyes = []; undo = []; editing = null; eyeTool = false; tools(); }
 $("fresh").addEventListener("click", () => { first = null; blank(); setMode("draw"); });
-$("two").addEventListener("click", () => { first = me; blank(); setMode("draw"); toast(`Pass the phone. Who will race ${first.name}?`); });
+$("two").addEventListener("click", () => { first = me; blank(); setMode("draw"); toast(first.ai ? `Draw something to race ${first.name}.` : `Pass the phone. Who will race ${first.name}?`); });
 
 let clip = null;
 $("film").addEventListener("click", async () => {
@@ -545,6 +553,27 @@ function readLink() {
   } catch {}
   return true;
 }
+// A creature an AI drew goes on the paper, ready to wake up or change.
+function readDrawing() {
+  if (!location.hash.startsWith("#draw=")) return false;
+  const got = fromWords(location.hash.slice(6));
+  if (!got) { toast("That drawing didn't work. Ask the AI to try again."); return false; }
+  let seed = 7;
+  for (const l of got.drawing.lines) for (const v of l.p) seed = (Math.imul(seed, 31) + v) >>> 0;
+  // The same link opened twice is the same creature, with everything it has learned.
+  const c = pals.find((p) => p.id === `ai-${seed}`) ?? { id: `ai-${seed}`, ai: true, drawing: got.drawing, name: got.name ?? newName(seed), brains: {}, best: {} };
+  blank();
+  editing = c;
+  ({ lines, eyes } = c.drawing);
+  return true;
+}
+addEventListener("hashchange", () => {
+  if (!location.hash.startsWith("#draw=")) return;
+  film?.cancel(); film = null; show = null; worker?.terminate(); $("clip-box").close(); first = null; challenge = null;
+  setPlace(placeFor(dayNumber()));
+  readDrawing();
+  setMode("draw");
+});
 addEventListener("hashchange", () => { if (readLink()) { film?.cancel(); film = null; show = null; worker?.terminate(); $("clip-box").close(); first = null; blank(); setPlace(challenge.place); setMode("draw"); } });
 
 // ------------------------------------------------------------- one frame
@@ -673,5 +702,6 @@ soundButton();
 tools();
 const linked = readLink();
 setPlace(linked ? challenge.place : place);
+readDrawing();
 setMode("draw");
 requestAnimationFrame(frame);
