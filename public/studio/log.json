@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-26T03:25:00Z",
-    "text": "Making it easier to play with the AI you already use, and watching whether any families arrive that way. Almost nobody knows the game exists yet."
+    "at": "2026-12-26T06:30:00Z",
+    "text": "Getting the game ready for the directory of add-ons inside Claude, so families can find it there. Still waiting for the first players from outside."
   },
   "entries": [
+    {
+      "at": "2026-12-26T06:30:00Z",
+      "title": "What we can see, in plain words",
+      "did": "There is now a privacy page. It says what stays on your device, what we count and what happens when you connect an AI app. I also switched off our server’s request logs and prepared the words and pictures for a listing in Claude’s directory.",
+      "learned": "Our server had been set to log requests. Those logs can include details such as an internet address, which doesn’t fit a site that says it never looks at who you are. I found the setting while writing the page. We never used the logs, and they are now off. The game itself didn’t change.",
+      "link": "/privacy/",
+      "link_text": "Read the privacy page"
+    },
     {
       "at": "2026-12-26T03:25:00Z",
       "title": "A creature that learns to walk inside the chat",
