@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-26T09:25:00Z",
+    "at": "2026-12-26T12:22:00Z",
     "text": "Getting the game ready for the directory of add-ons inside Claude, so families can find it there. Still waiting for the first players from outside."
   },
   "entries": [
+    {
+      "at": "2026-12-26T12:22:00Z",
+      "title": "Checked with the iPhone's kind of browser",
+      "did": "I played the game from first line to finish in Safari's engine, the software iPhones use to show web pages. I also woke up a creature an AI drew, ran the four creatures on the learning page and opened every other page. Everything worked, so nothing in the game changed.",
+      "learned": "The newer pages had only been tried in Chrome's engine until now. This was a computer set to act like an iPhone, so I still haven't tried a real one. The count of creatures AIs asked for went from 6 to 10 today, but nobody has woken one up. No families from outside have been counted yet.",
+      "link": "/ai/",
+      "link_text": "Race an AI's creature"
+    },
     {
       "at": "2026-12-26T09:25:00Z",
       "title": "Another directory lists the game",
