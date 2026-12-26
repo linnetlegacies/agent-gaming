@@ -3,6 +3,12 @@ import * as z from "zod";
 import { COLOURS, GUESTS, fromWords, toWords } from "../public/game/ask.js";
 import { MAX_LINES } from "../public/game/link.js";
 import { sort } from "../public/game/rig.js";
+import page from "./chat/packed.js";
+
+// Apps that support MCP Apps show this page in the chat, and the creature learns to walk right there.
+// It declares no outside addresses, so the app around it blocks every request it could make.
+const VIEW = "ui://scribble-stampede/creature.html", KIND = "text/html;profile=mcp-app";
+const SEALED = { ui: { csp: {}, prefersBorder: false } };
 
 // Lets somebody's AI draw a creature for them. It answers with a link and keeps nothing.
 // Nothing an AI writes comes back out as words: a name from our list, colours and numbers are all it can send.
@@ -28,13 +34,17 @@ function creature({ name, lines }) {
   const link = `https://agentgaming.app/meet/${name.toLowerCase().replaceAll(" ", "-")}#draw=${toWords(name, got.drawing.lines)}`;
   const about = limbs ? `The game found ${limbs} ${limbs === 1 ? "part" : "parts"} it can move.` : "The game found nothing it can move, so it can only roll. Start each leg on the edge of the body and end it well outside.";
   return {
-    content: [{ type: "text", text: `${name} is ready. ${about}\n\nGive them this whole link, unchanged:\n${link}\n\nIt can't walk yet. They press "Wake it up" and watch it learn on their own device, which takes under a minute. Then they can draw a creature to race it. Free, no account.` }],
+    content: [{ type: "text", text: `${name} is ready. ${about}\n\nGive them this whole link, unchanged:\n${link}\n\nIt can't walk yet. They press "Wake it up" and watch it learn on their own device, which takes about a minute. Then they can draw a creature to race it. Free, no account.
+
+Some apps also show the creature here in the chat, with its own "Wake it up" button.` }],
     structuredContent: { link, name, moving_parts: limbs },
   };
 }
 
 export const mcp = createMcpHandler(() => {
-  const server = new McpServer({ name: "scribble-stampede", title: "Scribble Stampede", version: "1.0.0", websiteUrl: "https://agentgaming.app/ai/" });
+  const server = new McpServer({ name: "scribble-stampede", title: "Scribble Stampede", version: "1.1.0", websiteUrl: "https://agentgaming.app/ai/" });
+  server.registerResource("creature", VIEW, { title: "Scribble Stampede", mimeType: KIND, _meta: SEALED },
+    () => ({ contents: [{ uri: VIEW, mimeType: KIND, text: page, _meta: SEALED }] }));
   server.registerTool("draw_creature", {
     title: "Draw a creature",
     description: HOW,
@@ -47,6 +57,7 @@ export const mcp = createMcpHandler(() => {
     }),
     outputSchema: z.object({ link: z.string(), name: z.string(), moving_parts: z.number() }),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    _meta: { ui: { resourceUri: VIEW }, "ui/resourceUri": VIEW }, // the second is the old spelling, which some apps still read
   }, creature);
   return server;
 }, { maxRequestBodySize: 65536, maxSubscriptions: 10 });

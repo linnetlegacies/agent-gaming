@@ -16,14 +16,23 @@ const secondsFor = (round) => (round < 14 ? 8 : round < 25 ? 10 : 20);
 const POOR = 9; // metres
 // Far is good. Far on your feet is better. Creatures without legs can't help lying down.
 export const grade = (run, d, rig) => (d > 0 && !rig.squish ? d * (1 - 0.5 * run.lean) * (1 - 0.5 * run.scrape) : d);
-export function teach(rig, world, { seed = 1, brain = null, rounds = ROUNDS }, tell = () => {}) {
+export function teach(rig, world, options, tell = () => {}) {
+  let best;
+  for (const news of lesson(rig, world, options)) if (news) { tell(news); best = news.best; }
+  return best;
+}
+
+// The same lesson in small steps, for places with no worker (src/chat/). Gives nothing after each try and the news after each round.
+export function* lesson(rig, world, { seed = 1, brain = null, rounds = ROUNDS }) {
   let crowds = [new Learner(rig, world, { seed, brain })];
   if (!brain) crowds.push(new Learner(rig, world, { seed: seed + 77 }));
   // Every lesson ends on full-length tries, however short it is, so the scores at the end can be compared.
   let practised = Boolean(brain), spare = null, tries = 0;
   for (let i = 0; i < rounds; i++) {
     // One that has practised before always runs the full time, next to its old self, so practice never makes it worse.
-    const all = crowds.flatMap((c) => c.next(practised ? 20 : secondsFor(ROUNDS - rounds + i))).sort((a, b) => b.score - a.score);
+    const all = [];
+    for (const c of crowds) all.push(...(yield* c.tryAll(practised ? 20 : secondsFor(ROUNDS - rounds + i))));
+    all.sort((a, b) => b.score - a.score);
     tries += all.length;
     if (crowds.length > 1 && i === 12) crowds = [crowds[0].best.score > crowds[1].best.score ? crowds[0] : crowds[1]];
     const end = i === rounds - 1;
@@ -32,12 +41,12 @@ export function teach(rig, world, { seed = 1, brain = null, rounds = ROUNDS }, t
       practised = false;
       crowds = [new Learner(rig, world, { seed: seed + 154 })];
       i = rounds - 23;
-      tell({ tries, all, best: spare.brain, done: false });
+      yield { tries, all, best: spare.brain, done: false };
       continue;
     }
     if (end && spare && spare.score > all[0].score) all.unshift(spare);
-    tell({ tries, all, best: all[0].brain, done: end });
-    if (end) return all[0].brain;
+    yield { tries, all, best: all[0].brain, done: end };
+    if (end) return;
   }
 }
 
@@ -67,7 +76,7 @@ export class Learner {
     return grade(run, d, this.rig);
   }
   // One round: everyone tries once. Returns the crowd, furthest first.
-  next(seconds) {
+  *tryAll(seconds) {
     const { n, crowd, keep } = this;
     const first = this.round === 0 && this.fresh;
     const size = first ? crowd * 3 : crowd;
@@ -78,6 +87,7 @@ export class Learner {
         b[d] = tidy(first ? (this.random() * 2 - 1) * 0.8 : clamp(this.mean[d] + this.sigma[d] * this.gauss(), -1, 1));
       }
       all.push({ brain: b, score: this.score(b, seconds) });
+      yield;
     }
     if (!first) all.push({ brain: this.best.brain, score: this.score(this.best.brain, seconds) });
     all.sort((a, b) => b.score - a.score);

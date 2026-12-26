@@ -549,7 +549,7 @@ function readLink() {
   challenge = c;
   // The link stays in the address until the race is run, so it survives a reload or "open in browser".
   try {
-    if (sessionStorage.getItem("ss-link") !== m[1]) { sessionStorage.setItem("ss-link", m[1]); count("link"); }
+    if (sessionStorage.getItem("ss-link") !== m[1]) { sessionStorage.setItem("ss-link", m[1]); count(location.search === "?chat" ? "chat" : "link"); }
   } catch {}
   return true;
 }

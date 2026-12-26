@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scribble Stampede</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; }
+  body { position: relative; height: var(--tall, 420px); background: #1c2a63; color: var(--text, #fff); font: 600 17px/1.35 ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+  [hidden] { display: none !important; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #words { position: absolute; inset: 14px 16px auto; text-align: center; }
+  #big { margin: 0; font-size: clamp(21px, 5.6vw, 30px); font-weight: 800; line-height: 1.12; text-wrap: balance; font-variant-numeric: tabular-nums; }
+  #say { margin: 5px auto 0; max-width: 30em; text-wrap: balance; }
+  #foot { position: absolute; inset: auto 12px 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; min-height: 48px; padding: 0 24px; cursor: pointer; background: #fff; color: #23263a; }
+  button.go { background: #d93a17; color: #fff; font-size: 19px; }
+  button:focus-visible { outline: 3px solid #1f8fff; outline-offset: 3px; }
+  @media (max-width: 460px) { #foot { gap: 8px; } button, button.go { font-size: 16px; padding: 0 15px; } }
+  #link { flex: 1 1 100%; min-width: 0; font: 16px system-ui, sans-serif; border: 0; border-radius: 12px; padding: 12px; color: #23263a; background: #fff; }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="words" role="status"><p id="big">Drawing a creature…</p><p id="say"></p></div>
+<div id="foot">
+  <input id="link" readonly hidden aria-label="The address of the race">
+  <button id="wake" class="go" hidden>Wake it up</button>
+  <button id="rival" class="go" hidden>Draw one to beat it</button>
+  <button id="again" hidden>Watch again</button>
+</div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
