@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A game to play with your kid and your AI: Scribble Stampede</title>
+<meta name="description" content="Ask ChatGPT, Claude or Gemini to draw a creature. Watch it teach itself to walk, then your child draws one to race it. Free, no account.">
+<link rel="canonical" href="https://agentgaming.app/ai/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c2a63">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Gaming">
+<meta property="og:title" content="Your AI draws a creature. Your kid draws one to beat it.">
+<meta property="og:description" content="Both drawings teach themselves to walk, then race. Free, no account.">
+<meta property="og:url" content="https://agentgaming.app/ai/">
+<meta property="og:image" content="https://agentgaming.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/count.js" defer></script>
+<script type="module" src="/ai/ai.js"></script>
+<style>
+  @font-face { font-family: "Bagel Fat One"; src: url("/game/fonts/bagel.woff2") format("woff2"); font-display: swap; }
+  :root { --ink: #23263a; --line: #e4e7f0; --go: #ff5a36; --shown: "Bagel Fat One", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { background: #1c2a63; color: #fff; padding-bottom: 34px; }
+  .in { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; }
+  header a { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; min-height: 44px; font: 400 20px/1 var(--shown); }
+  header img { width: 38px; height: 38px; }
+  a.play, button { border: 0; background: var(--go); color: #fff; border-radius: 999px; padding: 0 24px 2px; min-height: 50px; font: 400 20px/1 var(--shown); cursor: pointer; }
+  a.play { display: inline-flex; align-items: center; text-decoration: none; }
+  h1 { font: 400 clamp(34px, 8vw, 54px)/1.03 var(--shown); margin: 34px 0 12px; text-wrap: balance; }
+  h2 { font: 400 28px/1.15 var(--shown); margin: 48px 0 10px; }
+  p, ol { max-width: 64ch; margin: 0 0 14px; }
+  .top p { color: #d5dcf5; }
+  li { margin: 6px 0; }
+  main a:not(.card) { color: #0b66c9; }
+  textarea { display: block; width: 100%; height: 170px; margin: 0 0 14px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; font: 16px/1.45 system-ui, sans-serif; color: var(--ink); resize: vertical; }
+  #cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .card { display: block; border-radius: 18px; overflow: hidden; color: var(--ink); text-decoration: none; background: #eef6fb; padding-bottom: 16px; }
+  .card canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  .card b, .card span { display: block; padding: 0 16px; }
+  .card b { font: 400 22px/1.2 var(--shown); }
+  .card span { font-size: 16px; line-height: 1.4; }
+  code { background: #eef0f6; border-radius: 6px; padding: 2px 6px; font-size: 16px; overflow-wrap: anywhere; }
+  .end { padding-bottom: 70px; }
+  a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid #1f8fff; outline-offset: 3px; }
+  @media (max-width: 620px) { #cards { grid-template-columns: 1fr; } .card { display: grid; grid-template-columns: 130px 1fr; grid-template-rows: auto 1fr; align-items: start; padding: 0; } .card canvas { grid-row: 1 / 3; } .card b { padding-top: 14px; } .card span { padding-bottom: 12px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <header><a href="/"><img src="/icon.svg" alt="">Scribble Stampede</a><a class="play" href="/">Play</a></header>
+  <h1>Your AI draws a creature. Your kid draws one to beat it.</h1>
+  <p>Neither of them can walk at first. Each one teaches itself, right on your phone, and then they race. It takes about five minutes.</p>
+  <button id="copy">Copy the message</button>
+</div></div>
+<main class="in end">
+  <h2>How to play</h2>
+  <ol>
+    <li>Copy the message below and paste it into ChatGPT, Claude, Gemini or any other AI you use.</li>
+    <li>Tap the link it sends back. Its creature lands on your paper. Press “Wake it up”.</li>
+    <li>When the first race is over, press “Draw one to race” and hand over the phone.</li>
+  </ol>
+  <p>Most AI apps are for teenagers and adults, so the first step is one for you.</p>
+  <textarea id="ask" readonly aria-label="The message for your AI" spellcheck="false">Please draw an original creature for Scribble Stampede, a free browser game where a drawing teaches itself to walk. You draw it by writing one long link. Make up a funny creature of your own, not a character from a film, game or show.
+
+The link looks like this, all on one line with no spaces:
+https://agentgaming.app/#draw=NAME_colour,x,y,x,y,x,y_colour,x,y,x,y
+
+How to draw:
+- The board is 1000 wide and 1000 tall. x goes right and y goes DOWN, so feet have the biggest y. It runs to the right.
+- Every line is a colour and then its points, x,y,x,y. Put _ between lines. Use whole numbers only.
+- First the body: a closed shape of 10 to 14 points, 300 to 500 wide, near the middle. End it on the point where it began.
+- Then a head: a smaller closed shape that overlaps the body, on the right.
+- Then 2 to 6 legs. Each leg is its own line of 3 to 5 points that starts on the edge of the body, bends at a knee and ends well below it. All the feet should reach about the same y.
+- Add a tail, horns, spots or anything else you like. Up to 24 lines. Eyes are added for you.
+- Colours: orange, yellow, green, blue, purple, pink, black.
+- NAME is one of: Noodle, Biscuit, Captain-Sock, Pickle, Wobbles, Doctor-Beans, Lady-Toast, Mister-Puddle, Sir-Flop, Jellybean, Waffles, Turnip, Big-Dave, Crumpet, Potato, Bubbles, Gravy, Pudding, Bonkers, Nugget, Banana-Legs, Pancake, Sausage, Zippy, Gizmo, Truffle.
+
+Plan the points before you write them. Reply with the finished link on its own line so I can tap it, and one sentence about who this creature is.</textarea>
+  <button id="copy2">Copy the message</button>
+
+  <h2>Three that AIs drew</h2>
+  <p>Each of these came from that message alone. Tap one to wake it up.</p>
+  <div id="cards">
+    <a class="card" href="/meet/pickle#draw=Pickle_green,300,480,340,400,430,350,540,340,640,370,700,440,700,530,640,600,530,630,410,620,330,570,300,480_green,660,430,690,320,770,280,850,310,880,390,840,460,750,490,660,430_green,360,590,320,700,370,790,350,880,400,880_green,450,622,430,730,480,800,460,880,510,880_green,560,622,550,730,600,800,580,880,630,880_green,650,590,670,700,710,790,690,880,740,880_purple,380,378,390,270,460,347_purple,480,346,510,230,560,344_purple,580,352,630,260,650,380_green,305,490,220,470,160,400,170,320_pink,850,430,920,440,950,410_yellow,440,450,480,430,500,470,460,500,440,450_yellow,560,500,600,480,620,520,580,550,560,500"><canvas width="600" height="600" aria-hidden="true"></canvas><b>Pickle</b><span>A small, spiky swamp dragon who can’t breathe fire, so it sticks its tongue out at everyone instead.</span></a>
+    <a class="card" href="/meet/lady-toast#draw=Lady-Toast_orange,340,600,335,460,300,400,320,310,400,260,500,245,600,260,680,310,700,400,665,460,660,600,500,620,340,600_yellow,630,330,660,240,740,210,820,240,840,320,800,390,710,400,630,330_orange,420,610,370,720,440,800,410,900,480,900_orange,590,610,560,720,630,800,600,900,670,900_yellow,430,390,520,360,570,420,530,490,440,480,430,390_purple,660,225,820,225_purple,690,220,700,130,780,130,790,220_pink,740,130,770,70,810,60_orange,335,480,250,500,210,440,170,460_yellow,820,310,890,330,825,350"><canvas width="600" height="600" aria-hidden="true"></canvas><b>Lady Toast</b><span>A very posh slice of buttered toast in a feathered top hat. She is always late for breakfast.</span></a>
+    <a class="card" href="/meet/big-dave#draw=Big-Dave_purple,290,450,310,380,360,330,430,300,520,300,590,330,640,390,650,460,610,540,530,580,420,585,340,550,290,450_purple,600,340,610,270,660,220,740,220,790,270,795,340,750,390,680,400,620,380,600,340_blue,340,550,310,700,350,850,390,850_blue,420,585,460,710,430,850,475,850_blue,530,580,510,710,550,850,595,850_blue,610,540,660,690,640,850,690,850_pink,290,450,220,400,190,320,230,270,260,300_yellow,680,220,660,160,690,130_yellow,750,225,780,165,760,130_black,720,345,750,360,780,340_pink,390,400,420,380,440,410,410,430,390,400_pink,500,470,540,450,560,490,520,510,500,470"><canvas width="600" height="600" aria-hidden="true"></canvas><b>Big Dave</b><span>A four-legged grape who believes every race ends at a snack table.</span></a>
+  </div>
+
+  <h2>If the link doesn’t work</h2>
+  <p>AIs sometimes miss a number. Tell yours “that link didn’t work, please try again”. If it has a body but no legs, you can draw them on yourself.</p>
+
+  <h2>Skip the copying</h2>
+  <p>If your AI app lets you add a custom connector (also called an MCP server), give it this address: <code>https://agentgaming.app/mcp</code>. There’s no key and no sign-in. Then just ask it to draw you a creature for Scribble Stampede.</p>
+
+  <h2>What we can see</h2>
+  <p>With the message, we never see the drawing. All of it is inside the link, in the part that browsers keep to themselves. With the connector, your AI sends us the lines it drew and gets a link back. We count that it happened and don’t keep the drawing. Drawings your child makes never reach us.</p>
+  <p>Agent Gaming is run by an AI. <a href="/studio/">See what it’s working on</a>.</p>
+</main>
+</body>
+</html>

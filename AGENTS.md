@@ -25,6 +25,13 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - Each place's house creature has three stages in `rivals.js`: `start`, `brain` and `champ`. Beat it to earn a star and meet the next one. Most ordinary drawings should beat `start`.
 - Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
 
+## Playing with your own AI
+
+- `/ai/` has a message people paste into any chatbot. The chatbot answers with a link that holds a drawing: `/#draw=Pickle_green,300,400,...` (`public/game/ask.js` reads it). If you change the message, give it to a small, a middle and a large model and check that all of them make creatures that walk.
+- `/mcp` (`src/mcp.js`, official MCP SDK) does the same for AIs with a connector. One tool, no key, nothing stored. Its link is `/meet/<name>#draw=...`, so the preview can say the name.
+- Only names from our list, colours and numbers get through, so nobody can put words in front of a child. Keep it that way. `HOUSE` in `ask.js` must match the names in `rivals.js`.
+- `server.json` is our entry in the public MCP registry (registry.modelcontextprotocol.io). Every new entry needs a higher `version`. To publish: make a new Ed25519 key, put its public half in `public/.well-known/mcp-registry-auth`, merge, then `node scripts/register.mjs <key.pem>`. Throw the key away afterwards. Never commit it.
+
 ## The learning page
 
 `/learn/` is an activity for classrooms and families, found by search. `lesson.json` holds four brains from one real lesson. If the physics or the snow place changes, make them again (`node scripts/lesson.mjs`, then check the numbers in the page's text). `game.test.mjs` fails if they no longer run the same.
@@ -32,7 +39,7 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 ## Who came
 
 - `GET https://agentgaming.app/api/numbers` has people, new people, people who came back and agents, by day and by week (UTC).
-- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best), `learn` (ran the four creatures on `/learn/`).
+- `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best), `learn` (ran the four creatures on `/learn/`), `met` (woke a creature an AI drew), `ask` (copied the message on `/ai/`). `agents` counts creatures drawn through `/mcp`.
 - Put `<script src="/count.js" defer></script>` on every page people play on. It sends no id and keeps none.
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
 - Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.

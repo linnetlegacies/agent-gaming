@@ -1,4 +1,5 @@
 import { NAMES } from "../public/game/link.js";
+import { mcp } from "./mcp.js";
 import { EVENTS, ITCH, Numbers, PRESSES } from "./numbers.js";
 
 export { Numbers };
@@ -8,10 +9,15 @@ const numbers = (env) => env.NUMBERS.get(env.NUMBERS.idFromName("site"));
 // Call this from any route that agents use, so they are never counted as people.
 export const countAgent = (env) => numbers(env).add(["agent"]);
 
-async function api(request, env, pathname) {
-  // Keeps one visitor from running up the bill. The address is used for this check only and never stored.
+// Keeps one visitor from running up the bill. The address is used for this check only and never stored.
+async function tooMany(request, env) {
   const { success } = await env.LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
-  if (!success) return new Response("Too many requests. Try again in a minute.", { status: 429 });
+  return success ? null : new Response("Too many requests. Try again in a minute.", { status: 429 });
+}
+
+async function api(request, env, pathname) {
+  const full = await tooMany(request, env);
+  if (full) return full;
 
   if (pathname === "/api/numbers" && request.method === "GET") {
     return Response.json(await numbers(env).read(), { headers: { "cache-control": "public, max-age=30" } });
@@ -35,34 +41,55 @@ async function api(request, env, pathname) {
 
 // A sent race: /race/pickle/26.0#r=... The part after # holds the drawing and never reaches us.
 // The name has to be one of ours and the rest a number, so nobody can put their own words in the preview.
+// A creature an AI drew: /meet/pickle#draw=... It hasn't learned anything, so there is only a name to show.
 async function race(request, env, pathname) {
-  const [, , who, far] = pathname.split("/");
+  const [, kind, who, far, more] = pathname.split("/");
   const name = NAMES.find((n) => n.toLowerCase().replaceAll(" ", "-") === who);
-  if (!name || !/^\d{1,3}\.\d$/.test(far ?? "")) return null;
+  const meet = kind === "meet";
+  if (!name || more !== undefined || (meet ? far !== undefined : !/^\d{1,3}\.\d$/.test(far ?? ""))) return null;
   const page = await env.ASSETS.fetch(new Request(new URL("/", request.url), { headers: request.headers }));
   if (page.status !== 200) return page;
-  const title = `${name} ran ${far} m. Can your creature beat it?`;
-  const here = `${new URL(request.url).origin}/race/${who}/${far}`;
+  const title = meet ? `${name} can't walk yet. Wake it up?` : `${name} ran ${far} m. Can your creature beat it?`;
+  const text = meet ? "An AI drew it. Watch it teach itself to walk, then draw your own and race it. Free, nothing to install." : "Draw a creature. It learns to walk, then races. Free, nothing to install.";
+  const here = `${new URL(request.url).origin}${pathname}`;
   const set = { element: (e) => { e.setAttribute("content", title); } };
   return new HTMLRewriter()
     .on('meta[property="og:title"]', set)
-    .on('meta[property="og:description"]', { element: (e) => { e.setAttribute("content", "Draw a creature. It learns to walk, then races. Free, nothing to install."); } })
+    .on('meta[property="og:description"]', { element: (e) => { e.setAttribute("content", text); } })
     .on('meta[property="og:url"]', { element: (e) => { e.setAttribute("content", here); } })
     .on('link[rel="canonical"]', { element: (e) => { e.setAttribute("href", here); } })
     .on("title", { element: (e) => { e.setInnerContent(title); } })
     .transform(page);
 }
 
+// Where people's AIs connect. Open to any page, because it has no accounts and keeps nothing.
+const OPEN = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*", "access-control-max-age": "86400" };
+async function agents(request, env, ctx) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN });
+  // Somebody who opens the address in a browser gets the page that explains it.
+  if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) return Response.redirect(new URL("/ai/", request.url).href, 302);
+  let answer = await tooMany(request, env);
+  if (!answer) {
+    const asked = request.method === "POST" && Number(request.headers.get("content-length") ?? 0) <= 65536 ? await request.clone().json().catch(() => null) : null;
+    if (asked?.method === "tools/call") ctx.waitUntil(countAgent(env));
+    answer = await mcp.fetch(request);
+  }
+  const headers = new Headers(answer.headers);
+  for (const [k, v] of Object.entries(OPEN)) headers.set(k, v);
+  return new Response(answer.body, { status: answer.status, headers });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname, origin } = new URL(request.url);
     if (pathname.startsWith("/api/")) return api(request, env, pathname);
-    if (pathname.startsWith("/race/")) {
+    if (pathname === "/mcp") return agents(request, env, ctx);
+    if (/^\/(race|meet)\//.test(pathname)) {
       const page = await race(request, env, pathname);
       if (page) return page;
     }
     const page = await env.ASSETS.fetch(request);
     // Old addresses go to the game instead of a blank page. Missing files still say they are missing.
-    return page.status === 404 && (!pathname.includes(".") || pathname.startsWith("/race/")) ? Response.redirect(`${origin}/`, 302) : page;
+    return page.status === 404 && (!pathname.includes(".") || /^\/(race|meet)\//.test(pathname)) ? Response.redirect(`${origin}/`, 302) : page;
   },
 };

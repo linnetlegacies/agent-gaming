@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.agentgaming/scribble-stampede",
+  "title": "Scribble Stampede",
+  "description": "Your AI draws a creature, it learns to walk, and your kid draws one to race it. Free, no key.",
+  "version": "1.0.0",
+  "websiteUrl": "https://agentgaming.app/ai/",
+  "remotes": [{ "type": "streamable-http", "url": "https://agentgaming.app/mcp" }]
+}
