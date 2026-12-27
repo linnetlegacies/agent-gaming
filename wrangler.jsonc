@@ -13,7 +13,10 @@
   "exports": {
     "Numbers": { "type": "durable-object", "storage": "sqlite" }
   },
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 60, "period": 60 } }],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 60, "period": 60 } }, // one visitor, on /api/
+    { "name": "APPS", "namespace_id": "2", "simple": { "limit": 1500, "period": 60 } } // one AI app's server, on /mcp
+  ],
   // Off on purpose: Cloudflare's logs keep details of each request, and /privacy/ says we keep nothing about anyone.
   "observability": { "enabled": false }
 }

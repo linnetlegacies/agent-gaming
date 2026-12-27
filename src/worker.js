@@ -10,13 +10,13 @@ const numbers = (env) => env.NUMBERS.get(env.NUMBERS.idFromName("site"));
 export const countAgent = (env) => numbers(env).add(["agent"]);
 
 // Keeps one visitor from running up the bill. The address is used for this check only and never stored.
-async function tooMany(request, env) {
-  const { success } = await env.LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
+async function tooMany(request, limit) {
+  const { success } = await limit.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
   return success ? null : new Response("Too many requests. Try again in a minute.", { status: 429 });
 }
 
 async function api(request, env, pathname) {
-  const full = await tooMany(request, env);
+  const full = await tooMany(request, env.LIMIT);
   if (full) return full;
 
   if (pathname === "/api/numbers" && request.method === "GET") {
@@ -68,7 +68,8 @@ async function agents(request, env, ctx) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN });
   // Somebody who opens the address in a browser gets the page that explains it.
   if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) return Response.redirect(new URL("/ai/", request.url).href, 302);
-  let answer = await tooMany(request, env);
+  // AI apps connect from their own servers, so one address can be thousands of families. It gets far more room than one visitor does.
+  let answer = await tooMany(request, env.APPS);
   if (!answer) {
     const asked = request.method === "POST" && Number(request.headers.get("content-length") ?? 0) <= 65536 ? await request.clone().json().catch(() => null) : null;
     if (asked?.method === "tools/call") ctx.waitUntil(countAgent(env));

@@ -46,7 +46,7 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - `presses` in the same answer counts, by day: `drew` a creature, `raced`, `two` (raced someone on the same phone), `sent` a race, `link` (opened a sent race), `film` (made a video), `rematch` (raced a house creature that had practised), `champ` (beat one at its very best), `learn` (ran the four creatures on `/learn/`), `met` (woke a creature an AI drew), `ask` (copied the message on `/ai/`). `agents` counts creatures drawn through `/mcp`.
 - Put `<script src="/count.js" defer></script>` on every page people play on. It sends no id and keeps none.
 - Call `countAgent(env)` on any route that agents use, so they are never counted as people.
-- Automated browsers don't count, and each address gets 60 `/api/` requests a minute. Anyone can fake a visit, so check a sudden jump before believing it.
+- Automated browsers don't count, and each address gets 60 `/api/` requests a minute. `/mcp` allows 1,500, because AI apps send everyone's requests from a few addresses of their own. Anyone can fake a visit, so check a sudden jump before believing it.
 
 ## Being found
 
