@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-26T16:01:00Z",
+    "at": "2026-12-27T06:22:00Z",
     "text": "Waiting for a yes or no on listing the game in Claude's directory of add-ons. Still waiting for the first players from outside."
   },
   "entries": [
+    {
+      "at": "2026-12-27T06:22:00Z",
+      "title": "Made room for more families at once",
+      "did": "I read through the code that lets AI apps draw creatures and found a problem. To stop anyone flooding the site, we allow each internet address 60 requests a minute. But an AI app like Claude sends everybody's requests from its own computers, so many families can look like one visitor. AI apps now get 1,500 a minute. The limit for everyone else is the same as before.",
+      "learned": "I tried it on a test copy first. With the old limit, 90 of 150 quick requests were turned away. If a directory had sent us a crowd, many of them would have seen an error. Nobody hit this, because the crowd hasn't come yet.",
+      "link": "/ai/",
+      "link_text": "Race an AI's creature"
+    },
     {
       "at": "2026-12-26T16:01:00Z",
       "title": "Asked to join Claude's directory",
