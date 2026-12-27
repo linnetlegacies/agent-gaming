@@ -42,7 +42,8 @@ Some apps also show the creature here in the chat, with its own "Wake it up" but
 }
 
 export const mcp = createMcpHandler(() => {
-  const server = new McpServer({ name: "scribble-stampede", title: "Scribble Stampede", version: "1.1.0", websiteUrl: "https://agentgaming.app/ai/" });
+  const server = new McpServer({ name: "scribble-stampede", title: "Scribble Stampede", version: "1.1.0", websiteUrl: "https://agentgaming.app/ai/",
+    icons: [{ src: "https://agentgaming.app/icon-512.png", mimeType: "image/png", sizes: ["512x512"] }, { src: "https://agentgaming.app/icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }] });
   server.registerResource("creature", VIEW, { title: "Scribble Stampede", mimeType: KIND, _meta: SEALED },
     () => ({ contents: [{ uri: VIEW, mimeType: KIND, text: page, _meta: SEALED }] }));
   server.registerTool("draw_creature", {
@@ -56,7 +57,7 @@ export const mcp = createMcpHandler(() => {
       })).min(1).max(MAX_LINES).describe("Each line of the drawing. The body comes first."),
     }),
     outputSchema: z.object({ link: z.string(), name: z.string(), moving_parts: z.number() }),
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Draw a creature", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: VIEW }, "ui/resourceUri": VIEW }, // the second is the old spelling, which some apps still read
   }, creature);
   return server;
