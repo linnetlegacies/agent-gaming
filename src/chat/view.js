@@ -170,7 +170,7 @@ $("rival").addEventListener("click", async () => {
 });
 
 // ------------------------------------------------------------- one frame
-const cam = { x: 0, y: 0, z: 60, w: 0, h: 0, line: 0 };
+const cam = { x: 0, y: 0, z: 60, w: 0, h: 0, line: 0, low: true };
 let then = 0, clock = 0;
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - then) / 1000));
@@ -181,7 +181,7 @@ function frame(now) {
 
   const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-  cam.w = w; cam.h = h; cam.line += (h * (mode === "end" ? 0.72 : 0.8) - cam.line) * (cam.line ? Math.min(1, dt * 7) : 1); cam.z = Math.min(w / 5.2, h / 5.4);
+  cam.w = w; cam.h = h; cam.line += (h * (mode === "end" ? 0.72 : 0.8) - cam.line) * (cam.line ? Math.min(1, dt * 7) : 1); { const z = Math.min(w / 5.2, h / (mode === "end" ? 6.2 : 5.4)); cam.z += (z - cam.z) * (run ? Math.min(1, dt * 7) : 1); } // stands back at the end, so a tall one stays under the words
   const x = run ? run.cx + 0.4 : 0;
   cam.x += (x - cam.x) * (run && steps > 1 ? 1 - Math.exp(-dt * 6) : 1);
   cam.y = world.groundAt(cam.x);

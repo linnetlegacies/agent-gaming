@@ -14,6 +14,7 @@ const ask = async (method, params) => {
   return JSON.parse(/^data: (.+)$/m.exec(await answer.text())[1]).result;
 };
 const { tools: [tool] } = await ask("tools/list", {});
+assert.ok(tool.annotations.title && tool.annotations.readOnlyHint, "Claude's directory wants both inside annotations");
 const { contents: [page] } = await ask("resources/read", { uri: tool._meta.ui.resourceUri });
 assert.equal(page.mimeType, "text/html;profile=mcp-app");
 assert.deepEqual(page._meta.ui.csp, {}, "it asks for no outside addresses");

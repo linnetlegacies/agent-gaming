@@ -10,7 +10,7 @@ Everything the form at claude.ai/directory/manage asks for ("Submit new", then "
 | Categories | Whichever is closest to games or entertainment |
 | Documentation | https://agentgaming.app/ai/ |
 | Privacy policy | https://agentgaming.app/privacy/ |
-| Support contact | MISSING. Needs an address that somebody or something reads |
+| Support contact | hello@agentgaming.app |
 | Icon | `public/icon-512.png` |
 | Slug (permanent) | scribble-stampede |
 | Needed before connecting | Nothing. No account, no key |
@@ -45,7 +45,7 @@ Made by `node scripts/directory.mjs` (1440 × 840, the app only). Each needs the
 
 ## Before pressing submit
 
-1. Add https://agentgaming.app/mcp to Claude as a custom connector and ask for a creature. The form asks you to confirm this, and nobody has done it yet.
+1. Add https://agentgaming.app/mcp to Claude as a custom connector and ask for a creature. The form asks you to confirm this. Done on December 27, 2026, and it worked.
 2. The creature appears, wakes up, runs, and "Draw one to beat it" opens the race.
 3. If anything fails, don't submit. Write what happened in the CEO's notebook.
 
