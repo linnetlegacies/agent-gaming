@@ -11,7 +11,7 @@ const browser = await playwright[engine].launch({ proxy });
 // Both sizes play at the same time, so this takes about half as long.
 await Promise.all([
   ["phone", { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }],
-  ["desktop", { viewport: { width: 1280, height: 720 } }],
+  ["desktop", { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 }],
 ].map(async ([size, screen]) => {
   const page = await (await browser.newContext(screen)).newPage();
   page.on("pageerror", (e) => console.log(`  ${size} page error:`, e.message));
