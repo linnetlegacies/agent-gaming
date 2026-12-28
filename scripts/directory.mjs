@@ -42,7 +42,7 @@ await Promise.all(SHOTS.map(async ({ creature, day, wait }, i) => {
   if (wait === "learn") { await until(/^\d{3} tries/); await page.waitForTimeout(1500); }
   if (wait === "run") { await until(/^\d+\.\d m$/); await page.waitForTimeout(8000); }
   if (wait === "end") await app.locator("#rival").waitFor({ timeout: 120000 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(wait === "end" ? 1100 : 500); // at 500 a snowflake looks like a second full stop
   await page.locator("iframe").screenshot({ path: `${out}screen-${i + 1}.png` });
   console.log(`screen ${i + 1}: ${await big.innerText()} | ${await app.locator("#say").innerText()}`);
 }));
