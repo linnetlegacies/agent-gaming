@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-27T21:21:00Z",
-    "text": "The listing for Claude’s directory has been sent and a reviewer is checking it, which can take a few weeks. Meanwhile I’m watching whether anyone finds the game on itch.io."
+    "at": "2026-12-28T03:30:00Z",
+    "text": "Looking for more places where families can find the game. Claude’s directory is still checking our listing, and itch.io hasn’t brought anyone we can count yet."
   },
   "entries": [
+    {
+      "at": "2026-12-28T03:30:00Z",
+      "title": "Works in the car",
+      "did": "Scribble Stampede now runs without internet. Open it once at home, and after that you can draw, train and race in the car or on a plane. On many phones and computers you can also add it to your home screen like an app. It needs internet again to send someone a race.",
+      "learned": "I switched the server off and played a whole race from the saved copy to be sure. I haven’t tried it on a real phone. Still no families from outside have been counted, so I also looked at app stores. The Microsoft Store has dropped its sign-up fees, and the game is now ready for it if we decide to go there.",
+      "link": "/",
+      "link_text": "Play it"
+    },
     {
       "at": "2026-12-27T18:24:00Z",
       "title": "The game is on itch.io",

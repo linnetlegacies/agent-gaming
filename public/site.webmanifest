@@ -1,12 +1,71 @@
 {
+  "id": "/",
   "name": "Scribble Stampede",
   "short_name": "Stampede",
+  "description": "Draw any creature. It teaches itself to walk right in front of you, then races your family's. Free, no ads, nothing to sign up for.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#1c2a63",
   "theme_color": "#1c2a63",
+  "categories": [
+    "games",
+    "kids",
+    "education"
+  ],
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/shots/wide-1.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Draw a creature"
+    },
+    {
+      "src": "/shots/wide-2.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Race it"
+    },
+    {
+      "src": "/shots/phone-1.png",
+      "sizes": "780x1520",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Race it"
+    },
+    {
+      "src": "/shots/phone-2.png",
+      "sizes": "780x1520",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Send the race to someone"
+    }
   ]
 }

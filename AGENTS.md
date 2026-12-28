@@ -23,6 +23,7 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - Before publishing, play it: `node scripts/play.mjs <url> [webkit]`, then look at the screenshots. Don't trust the words alone.
 - Changing the physics or a place changes how saved creatures and old links run. Add one to `RULES` in `sim.js`, so saved best runs are forgotten. Measure with `node scripts/measure.mjs <place>` before and after, and watch the worst quarter. Then run `node scripts/make-rivals.mjs` to retrain the house creatures (about 2 minutes on 4 cores) and `npm test`.
 - Each place's house creature has three stages in `rivals.js`: `start`, `brain` and `champ`. Beat it to earn a star and meet the next one. Most ordinary drawings should beat `start`.
+- `public/sw.js` keeps a copy of the game so it runs with no internet. A new file in `public/game/` must be added to its list (`offline.test.mjs` checks). `store/PAGE.md` has the words and steps for the Microsoft Store.
 - Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
 
 ## Playing with your own AI

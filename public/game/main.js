@@ -705,3 +705,6 @@ setPlace(linked ? challenge.place : place);
 readDrawing();
 setMode("draw");
 requestAnimationFrame(frame);
+
+// Keeps a copy of the game on this device, so it also runs with no internet. See /sw.js.
+if (!AWAY) navigator.serviceWorker?.register("/sw.js").catch(() => {});
