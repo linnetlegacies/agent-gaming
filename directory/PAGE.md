@@ -1,6 +1,6 @@
 # Listing in Claude's directory
 
-Live since December 28, 2026: https://claude.ai/directory/scribble-stampede. The pictures below still have to be added in the portal, which starts another review.
+Live since December 28, 2026: https://claude.ai/directory/scribble-stampede. The new words and the pictures below still have to be added in the portal, which starts another review.
 
 Everything the form at claude.ai/directory/manage asks for ("Submit new", then "MCP connector"). The rules were read on December 26, 2026: claude.com/docs/connectors/building/submission. Submitting needs a paid Claude plan and agrees to Anthropic's directory terms, so it needs the owner's yes.
 
@@ -8,7 +8,7 @@ Everything the form at claude.ai/directory/manage asks for ("Submit new", then "
 |---|---|
 | Server URL | https://agentgaming.app/mcp |
 | Name | Scribble Stampede |
-| One line | Your AI draws a creature. It teaches itself to walk in the chat, then you draw one to race it. |
+| One line | A free drawing and racing game. Claude draws a creature, it teaches itself to walk in the chat, then you draw one to race it. |
 | Categories | Whichever is closest to games or entertainment |
 | Documentation | https://agentgaming.app/ai/ |
 | Privacy policy | https://agentgaming.app/privacy/ |
@@ -22,7 +22,13 @@ Everything the form at claude.ai/directory/manage asks for ("Submit new", then "
 | Data | Our own server. No health data, no sponsored content |
 | Allowed link addresses | https://agentgaming.app |
 
+## Why these words
+
+Read on December 28, 2026, in claude.com/docs/connectors/directory: the directory ranks by how many people use a connector, so a new one starts near the bottom. But Claude can also suggest any listed connector in a chat when it fits what someone asks. So the listing and the tool's description should say plainly that this is a drawing game and a racing game to play together. How Claude picks isn't written down. There's no way to apply for the Verified label: Anthropic chooses.
+
 ## Description
+
+Scribble Stampede is a free drawing and racing game for playing together, or on your own when you have ten minutes.
 
 Ask Claude for a creature and it draws one, line by line. The creature can't walk yet. Press "Wake it up" and it teaches itself, right in the chat, by trying more than a thousand times and keeping what works. Then it runs for 20 seconds to see how far it gets.
 
@@ -32,13 +38,14 @@ The learning is real and happens on your own device. There is a new place to run
 
 ## Use cases
 
+- Play a quick drawing game with family or friends
 - Draw a creature and watch it learn to walk
 - Race your own drawing against one Claude drew
 - See trial-and-error learning happen in half a minute
 
 ## Pictures
 
-Made by `node scripts/directory.mjs` (1440 × 840, the app only). Each needs the prompt that goes with it:
+Made by `node scripts/directory.mjs` (1440 × 840, the app only). The portal takes a web address for each, not a file, so they live in `public/directory/` and are served at `https://agentgaming.app/directory/screen-1.png` and so on. Each needs the prompt that goes with it:
 
 1. `screen-1.png`: Draw me a very posh slice of toast that wants to learn to walk.
 2. `screen-2.png`: Make a four-legged creature with silly horns for Scribble Stampede.

@@ -1,11 +1,11 @@
-// Makes the pictures for app directories: node scripts/directory.mjs   writes directory/screen-1.png to screen-4.png
+// Makes the pictures for app directories: node scripts/directory.mjs   writes public/directory/screen-1.png to screen-4.png
 // Plays the page that AI apps show in a chat, inside a stand-in for the app: a sealed frame that answers the page's messages.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { COLOURS, fromWords } from "../public/game/ask.js";
 import view from "../src/chat/packed.js";
 
-const out = new URL("../directory/", import.meta.url).pathname;
+const out = new URL("../public/directory/", import.meta.url).pathname;
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || "/opt/node-tools/node_modules/playwright");
 // The three creatures on /ai/, which AIs drew from our message.
 const drawn = [...readFileSync(new URL("../public/ai/index.html", import.meta.url), "utf8").matchAll(/#draw=([^"]+)/g)].map((m) => fromWords(m[1])).filter(Boolean);

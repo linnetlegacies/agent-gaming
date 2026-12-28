@@ -34,7 +34,7 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - Only names from our list, colours and numbers get through, so nobody can put words in front of a child. Keep it that way. `HOUSE` in `ask.js` must match the names in `rivals.js`.
 - `server.json` is our entry in the public MCP registry (registry.modelcontextprotocol.io). Every new entry needs a higher `version`. To publish: make a new Ed25519 key, put its public half in `public/.well-known/mcp-registry-auth`, merge, then `node scripts/register.mjs <key.pem>`. Throw the key away afterwards. Never commit it.
 
-- `directory/PAGE.md` has everything for a listing in Claude's directory. `node scripts/directory.mjs` makes its pictures again.
+- `directory/PAGE.md` has everything for a listing in Claude's directory. `node scripts/directory.mjs` makes its pictures again, in `public/directory/`, because the listing links to them there.
 - `/privacy/` says exactly what we count and keep. Change it before changing either. Server logs are off in `wrangler.jsonc` because of it.
 
 ## The learning page
