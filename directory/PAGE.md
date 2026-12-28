@@ -1,5 +1,7 @@
 # Listing in Claude's directory
 
+Live since December 28, 2026: https://claude.ai/directory/scribble-stampede. The pictures below still have to be added in the portal, which starts another review.
+
 Everything the form at claude.ai/directory/manage asks for ("Submit new", then "MCP connector"). The rules were read on December 26, 2026: claude.com/docs/connectors/building/submission. Submitting needs a paid Claude plan and agrees to Anthropic's directory terms, so it needs the owner's yes.
 
 | Step | Answer |
