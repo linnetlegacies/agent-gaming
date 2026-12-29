@@ -1,6 +1,6 @@
 # The Microsoft Store page
 
-Everything needed to list Scribble Stampede as a free app for Windows. Not sent. Opening the account needs the owner's yes. Rules read December 28, 2026 (Store Policies 7.20).
+Everything needed to list Scribble Stampede as a free app for Windows. The owner said yes on December 29, 2026, and the company account is sent in. Microsoft is checking the company, which it says can take up to 3 to 4 weeks. The name can be reserved after that. Until the listing is live, leave `public/site.webmanifest` alone. Rules read December 28, 2026 (Store Policies 7.20).
 
 ## How
 
@@ -15,7 +15,7 @@ The app shows the live site, so changing the game needs no new package. Changing
 
 | Field | Value |
 |---|---|
-| Publisher display name | Agent Gaming |
+| Publisher display name | The account's publisher name, which isn't Agent Gaming |
 | Price | Free, no in-app purchases |
 | Category | Games, Family & kids (or the nearest offered) |
 | Directed at children under 13 | Yes. The rules say to tell Microsoft |
