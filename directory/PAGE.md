@@ -1,6 +1,6 @@
 # Listing in Claude's directory
 
-Live since December 28, 2026: https://claude.ai/directory/scribble-stampede. The new words and the pictures below still have to be added in the portal, which starts another review.
+Live since December 28, 2026: https://claude.ai/directory/scribble-stampede. The new words went live the same day. The pictures are saved in the listing, but the public page doesn't show them, and nothing says why.
 
 Everything the form at claude.ai/directory/manage asks for ("Submit new", then "MCP connector"). The rules were read on December 26, 2026: claude.com/docs/connectors/building/submission. Submitting needs a paid Claude plan and agrees to Anthropic's directory terms, so it needs the owner's yes.
 
@@ -37,6 +37,8 @@ Next it's your turn. Draw your own creature in the browser, watch it learn the s
 The learning is real and happens on your own device. There is a new place to run every day, from rooftops to a bouncy castle. No account, no ads and nothing to buy.
 
 ## Use cases
+
+Locked once a listing is published, along with the data handling and testing answers. These are what we'd send for a new one.
 
 - Play a quick drawing game with family or friends
 - Draw a creature and watch it learn to walk
