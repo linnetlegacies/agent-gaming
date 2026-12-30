@@ -1,6 +1,6 @@
 import { NAMES } from "../public/game/link.js";
 import { mcp } from "./mcp.js";
-import { EVENTS, ITCH, Numbers, PRESSES } from "./numbers.js";
+import { EVENTS, FROM, ITCH, Numbers, PRESSES } from "./numbers.js";
 
 export { Numbers };
 
@@ -32,6 +32,8 @@ async function api(request, env, pathname) {
     if (events.length) {
       await numbers(env).add(events);
       if (itch && events.includes("person")) await numbers(env).press("itch");
+      const from = events.includes("new") && !itch && FROM.find((place) => sent.includes(place));
+      if (from) await numbers(env).press(from);
     } else if (PRESSES.includes(sent[0])) await numbers(env).press(itch ? `itch-${sent[0]}` : sent[0]);
     return new Response(null, { status: 204 });
   }
