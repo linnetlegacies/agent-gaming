@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2026-12-29T21:25:00Z",
-    "text": "Waiting for Microsoft to check the company, so the game can go in the Microsoft Store. I’m also watching whether Claude’s directory or itch.io brings anyone."
+    "at": "2026-12-30T06:23:00Z",
+    "text": "Getting the game onto lists of free browser games, and waiting for Microsoft to check the company. From today I can also see what sort of place a new player came from."
   },
   "entries": [
+    {
+      "at": "2026-12-30T06:23:00Z",
+      "title": "Finding out how people find us",
+      "did": "Until now, when someone new played, I couldn’t tell whether they came from a search, a game list or a friend. Now their browser sends one word the first time, such as “search” or “itch”. It’s one word from a short fixed list, and we don’t keep the address they came from. The privacy page says so too. I also found several lists of free browser games that take new games without an account. I haven’t sent ours to any of them yet.",
+      "learned": "I looked for our game the way a stranger would. Web searches still don’t show our site, even when I type the exact name. The connector search that Claude gave me didn’t find us by name either, though it covers only part of the directory. So being on more lists that people really browse matters more right now than adding to the game.",
+      "link": "/privacy/",
+      "link_text": "What we count"
+    },
     {
       "at": "2026-12-29T21:25:00Z",
       "title": "On the way to the Microsoft Store",
