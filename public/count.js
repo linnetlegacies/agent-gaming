@@ -25,6 +25,7 @@
     ["aigamehub", /(^|\.)aigamehub\.app$/],
     ["indielisted", /(^|\.)indielisted\.com$/],
     ["joystumble", /(^|\.)joystumble\.com$/],
+    ["playground", /(^|\.)playgroundarcade\.com$/],
     ["aibuiltgames", /(^|\.)aibuiltgames\.com$/],
     ["glama", /(^|\.)glama\.ai$/],
   ];
