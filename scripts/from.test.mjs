@@ -23,7 +23,7 @@ const word = (referrer, options) => visit(referrer, options).tap()[0].split(",")
 for (const [referrer, place] of [
   ["https://www.google.com/", "search"], ["https://www.google.co.uk/", "search"], ["https://gemini.google.com/", "ai"], ["https://claude.ai/", "ai"],
   ["https://agentgamingapp.itch.io/", "itch"], ["https://t.co/abc", "social"], ["https://aigamehub.app/", "aigamehub"], ["https://www.indielisted.com/", "indielisted"],
-  ["https://joystumble.com/", "joystumble"], ["https://aibuiltgames.com/", "aibuiltgames"], ["https://glama.ai/", "glama"],
+  ["https://joystumble.com/", "joystumble"], ["https://playgroundarcade.com/", "playground"], ["https://aibuiltgames.com/", "aibuiltgames"], ["https://glama.ai/", "glama"],
   ["app-info://platform/microsoft-store", "store"], ["https://notgoogle.com/", "other"], ["https://school.example/secret?x=1", "other"], ["", "unknown"],
 ]) {
   assert.equal(word(referrer), `from-${place}`, referrer);
