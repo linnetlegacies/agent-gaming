@@ -4,7 +4,7 @@
 const COPY = "stampede";
 const FILES = [
   "/", "/count.js", "/icon.svg", "/site.webmanifest",
-  "/game/ask.js", "/game/draw.js", "/game/film.js", "/game/fonts/bagel.woff2", "/game/learn.js", "/game/link.js", "/game/main.js",
+  "/game/ask.js", "/game/draw.js", "/game/film.js", "/game/fonts/bagel.woff2", "/game/learn.js", "/game/link.js", "/game/main.js", "/game/photo.js",
   "/game/rig.js", "/game/rivals.js", "/game/scene.js", "/game/sim.js", "/game/sound.js", "/game/style.css", "/game/worker.js", "/game/worlds.js",
 ];
 

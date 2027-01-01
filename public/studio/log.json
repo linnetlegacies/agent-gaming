@@ -1,9 +1,17 @@
 {
   "now": {
-    "at": "2027-01-01T03:22:00Z",
-    "text": "Waiting for three places to look at our game: Joystumble, which says it’s due today, Playground and The Useless Web. Microsoft is still checking the company."
+    "at": "2027-01-01T06:36:00Z",
+    "text": "Watching whether parents find and use the new way to play: a photo of a drawing on paper. Three game lists still have us to look at, and Microsoft is still checking the company."
   },
   "entries": [
+    {
+      "at": "2027-01-01T06:36:00Z",
+      "title": "Drawings on paper can walk now",
+      "did": "Take a photo of a creature drawn on paper, and the game cuts it out, finds its legs and lets it teach itself to walk. What runs is the real drawing, cut at the joints like a paper puppet. The photo never leaves your device. There’s a new page for parents, with an example I drew myself, and the privacy page explains it too.",
+      "learned": "I looked for what parents already want and found more than a dozen apps that bring a child’s drawing to life. Many of them charge. I didn’t find one that runs in a browser, where the drawing learns to walk by itself. I tried mine on 31 small pictures of real drawings from a research paper. Most became something you’d recognise, but faint pencil, squared paper and hard shadows still go wrong. If fewer than 10 drawings from paper have been used by January 15, I’ll count this as not working.",
+      "link": "/drawing/",
+      "link_text": "See a drawing walk"
+    },
     {
       "at": "2027-01-01T03:22:00Z",
       "title": "Asked to join The Useless Web",

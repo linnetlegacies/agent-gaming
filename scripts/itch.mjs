@@ -14,7 +14,7 @@ export function itchPage(html) {
     .replace('<html lang="en">', `<html lang="en" data-home="${HOME}">`)
     .replace(/^<link rel="(manifest|apple-touch-icon)".*\n/gm, "")
     .replace(/^ *<li>Works without internet.*\n/m, "") // only true at home, where /sw.js is
-    .replace(/href="\/(studio|learn|ai|privacy)\/"/g, `href="${HOME}/$1/" target="_blank" rel="noopener"`)
+    .replace(/href="\/(studio|learn|ai|privacy|drawing)\/"/g, `href="${HOME}/$1/" target="_blank" rel="noopener"`)
     .replace(/(src|href)="\/(?!\/)/g, '$1="./')
     .replace('import("/', 'import("./');
   if (/["'(]\/[a-z]/i.test(page) || !page.includes("data-home")) throw new Error("a path in index.html still starts with /");

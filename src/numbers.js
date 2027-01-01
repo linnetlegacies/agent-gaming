@@ -7,8 +7,9 @@ export const EVENTS = ["person", "new", "week", "back"];
 // What people did, once per press: drew a creature, ran a race, raced someone on the same phone, sent a race, opened a sent race, made a video,
 // raced a house creature that had practised (rematch), beat one at its very best (champ),
 // ran the four creatures on the page for classrooms and families (learn), woke up a creature an AI drew (met), copied the message for their AI (ask),
-// opened a race from a creature that learned to walk inside a chat (chat).
-export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ", "learn", "met", "ask", "chat"];
+// opened a race from a creature that learned to walk inside a chat (chat),
+// used a drawing from paper (photo).
+export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ", "learn", "met", "ask", "chat", "photo"];
 // What sort of place sent somebody who is new, kept as "from-search" and so on. The list with addresses is in public/count.js.
 export const FROM = ["ai", "search", "itch", "social", "aigamehub", "indielisted", "joystumble", "playground", "uselessweb", "aibuiltgames", "glama", "store", "other", "unknown"].map((place) => `from-${place}`);
 // Where the copy on itch.io runs. What happens there is kept apart, as "itch-drew" and so on. "itch" alone is people who played there.

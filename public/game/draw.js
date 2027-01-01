@@ -79,7 +79,7 @@ function inPoly(pts, x, y) {
   }
   return on;
 }
-function boneFrame(x, y, a, b) {
+export function boneFrame(x, y, a, b) {
   const dx = x[b] - x[a], dy = y[b] - y[a], l = Math.hypot(dx, dy) || 1;
   return { x: x[a], y: y[a], c: dx / l, s: dy / l };
 }
@@ -119,11 +119,14 @@ function trace(ctx, pts, close) {
 // ctx must already be scaled to metres.
 export function drawCreature(ctx, skin, run, { dt = 1 / 60, blink = 0 } = {}) {
   const frames = pose(skin, run);
-  const shapes = skin.lines.map((l) => ({ l, pts: l.pts.map((p) => put(frames, p, run)) }));
+  // A drawing from paper is its own picture, cut at the joints (see photo.js). Only lines added since are drawn as lines.
+  const cut = skin.cut?.();
+  const shapes = (cut ? skin.lines.slice(skin.paper) : skin.lines).map((l) => ({ l, pts: l.pts.map((p) => put(frames, p, run)) }));
   ctx.save();
   ctx.lineJoin = ctx.lineCap = "round";
   const eyes = skin.eyes.map((e) => ({ e, at: put(frames, e.at, run) }));
   // The white paper edge.
+  cut?.(ctx, frames, run, "back");
   ctx.strokeStyle = ctx.fillStyle = "#fff";
   for (const { l, pts } of shapes) {
     trace(ctx, pts, l.close);
@@ -132,6 +135,7 @@ export function drawCreature(ctx, skin, run, { dt = 1 / 60, blink = 0 } = {}) {
     if (l.fill) ctx.fill();
   }
   for (const { e, at } of eyes) { ctx.beginPath(); ctx.arc(at[0], at[1], e.r + 0.045, 0, 7); ctx.fill(); }
+  cut?.(ctx, frames, run, "c");
   const order = [...shapes.filter((s) => s.l.big), ...shapes.filter((s) => !s.l.big)];
   for (const { l, pts } of order) {
     trace(ctx, pts, l.close);
@@ -197,11 +201,14 @@ export function addEyes(drawing, rig) {
 }
 
 // The flat drawing, for the paper and the little pictures. seen is what sort() made of it, if anything.
-export function paintDrawing(ctx, drawing, seen) {
+// picture is the cut-out of a drawing from paper. It stands for the first lines.
+export function paintDrawing(ctx, drawing, seen, picture) {
+  const { photo } = drawing;
+  if (picture) ctx.drawImage(picture, photo.x, photo.y, photo.w, photo.h);
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.lineWidth = PEN;
   const solid = new Set(seen ? [seen.body, ...seen.welds].filter((l) => l.closed).map((l) => l.i) : []);
-  const order = drawing.lines.map((l, i) => ({ ...l, i })).sort((a, b) => solid.has(b.i) - solid.has(a.i) || a.i - b.i);
+  const order = drawing.lines.map((l, i) => ({ ...l, i })).slice(picture ? photo.n : 0).sort((a, b) => solid.has(b.i) - solid.has(a.i) || a.i - b.i);
   for (const { c, p, i } of order) {
     const pts = [];
     for (let k = 0; k < p.length; k += 2) pts.push([p[k], p[k + 1]]);

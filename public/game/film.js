@@ -1,6 +1,7 @@
 // Makes a short video on the phone: the first try, a middle one, then the real run. Nothing is uploaded.
 import { DT, Runner } from "./sim.js";
 import { drawCreature, paintDrawing } from "./draw.js";
+import { pictureOf } from "./photo.js";
 import { drawScene, drawWeather } from "./scene.js";
 
 const W = 720, H = 1280;
@@ -70,7 +71,9 @@ export function makeFilm({ creature, world, story, audio, feet }) {
     ctx.translate(50, 330);
     ctx.scale(0.62, 0.62);
     const all = done >= 1;
-    paintDrawing(ctx, { lines, eyes: all ? creature.drawing.eyes : [] }, all ? creature.rig.parts : null);
+    const picture = pictureOf(creature.drawing.photo); // from paper: there from the start
+    if (picture) paintDrawing(ctx, creature.drawing, creature.rig.parts, picture);
+    else paintDrawing(ctx, { lines, eyes: all ? creature.drawing.eyes : [] }, all ? creature.rig.parts : null);
     ctx.restore();
     words("This is a drawing.", 210, 76);
     mirror(stage);

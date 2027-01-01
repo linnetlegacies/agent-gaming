@@ -7,6 +7,7 @@ import { INKS, addEyes, buildSkin, drawCreature, paintDrawing } from "./draw.js"
 import { PLACES, dayNumber, makeWorld, placeFor } from "./worlds.js";
 import { HOPS, MAX_EYES, MAX_LINES, NAMES, pack, simplify, unpack } from "./link.js";
 import { fromWords } from "./ask.js";
+import { cutOut, load, pictureOf, read } from "./photo.js";
 import { drawScene, drawWeather } from "./scene.js";
 import * as sfx from "./sound.js";
 import { RIVALS } from "./rivals.js";
@@ -35,7 +36,13 @@ function remember(c) {
   c.rules = RULES;
   // Read again first: another tab may have saved one since.
   pals = [c, ...(saved() || pals).filter((p) => p.id !== c.id)].slice(0, 12);
-  try { localStorage.setItem(SAVE, JSON.stringify(pals)); } catch {}
+  // Pictures of paper drawings are big. If they don't all fit, the oldest go back to being lines.
+  for (let list = pals; ; ) {
+    try { return localStorage.setItem(SAVE, JSON.stringify(list)); } catch {}
+    const old = list.findLastIndex((p) => p.drawing.photo);
+    if (old < 0) return;
+    list = list.map((p, i) => (i === old ? { ...p, drawing: { lines: p.drawing.lines, eyes: p.drawing.eyes } } : p));
+  }
 }
 
 // How often each place's house creature has been beaten: 0 to 3 stars. It practises after each defeat and comes back faster.
@@ -92,7 +99,9 @@ function setPlace(id) {
 function ready(c, brain) {
   const rig = buildRig(c.drawing);
   if (!rig || (brain && brain.length !== brainSize(rig))) return null;
-  return { ...c, rig, brain, skin: buildSkin(c.drawing, rig) };
+  const skin = buildSkin(c.drawing, rig);
+  if (c.drawing.photo) { skin.cut = () => cutOut(c.drawing, rig); skin.paper = c.drawing.photo.n; }
+  return { ...c, rig, brain, skin };
 }
 
 // The house creatures that can walk nicely take turns to cross the front page. The rooftops one runs on its nose.
@@ -100,17 +109,20 @@ const WALKERS = Object.values(RIVALS).filter((r) => r.stroll && r !== RIVALS.roo
 let walkers = Math.floor(Math.random() * WALKERS.length), walker = null;
 
 // ------------------------------------------------------------- drawing
+let photo = null; // the picture of a drawing from paper, if that is what this is
 let lines = [], eyes = [], undo = [], ink = 0, eyeTool = false, stroke = null, seen = null, idle = 0;
 
 const HINTS = {
   none: "Start with a body.",
   body: "Now give it legs. Or a tail. Or nine arms.",
+  paper: (n) => `${n === 1 ? "1 part" : `${n} parts`} it can move. Draw on any it missed.`,
   legs: (n) => `${n === 1 ? "1 part" : `${n} parts`} it can move. Any more?`,
 };
 function look() {
   seen = lines.length ? sort({ lines, eyes }) : null;
   $("wake").disabled = !seen;
-  $("hint").textContent = !seen ? HINTS.none : seen.limbs.length ? HINTS.legs(seen.limbs.length) : HINTS.body;
+  $("hint").textContent = !seen ? HINTS.none : seen.limbs.length ? (photo ? HINTS.paper : HINTS.legs)(seen.limbs.length) : HINTS.body;
+  $("snap").hidden = Boolean(lines.length || eyes.length || stroke);
   for (const b of $("tools").querySelectorAll("[data-needs]")) b.disabled = !lines.length && !eyes.length;
   paintPaper();
 }
@@ -118,7 +130,7 @@ function paintPaper() {
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.clearRect(0, 0, 1000, 1000);
   if (!lines.length && !eyes.length && !stroke) return sample();
-  paintDrawing(pen, { lines: stroke ? [...lines, stroke] : lines, eyes }, seen);
+  paintDrawing(pen, { lines: stroke ? [...lines, stroke] : lines, eyes, photo }, seen, pictureOf(photo));
   if (seen) for (const limb of seen.limbs) {
     // A dot where each limb will turn, so you can see that it understood.
     const [x, y] = limb.axis[0];
@@ -170,6 +182,7 @@ paper.addEventListener("pointerdown", (e) => {
   finger = e.pointerId;
   paper.setPointerCapture(finger);
   stroke = { c: ink, p: [x, y] };
+  $("snap").hidden = true;
   paintPaper();
 });
 paper.addEventListener("pointermove", (e) => {
@@ -191,7 +204,7 @@ const lift = (e) => {
 };
 paper.addEventListener("pointerup", lift);
 paper.addEventListener("pointercancel", lift);
-const keepUndo = () => { undo.push([lines, eyes]); if (undo.length > 60) undo.shift(); };
+const keepUndo = () => { undo.push([lines, eyes, photo]); if (undo.length > 60) undo.shift(); };
 
 const ICONS = {
   eye: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#23263a" stroke-width="2"/><circle cx="14" cy="14" r="4.600" fill="#23263a"/></svg>',
@@ -216,8 +229,8 @@ const inkButtons = INKS.map((c, i) => {
   return b;
 });
 const eyeButton = button($("tools"), "tool", "Add an eye", ICONS.eye, () => { eyeTool = !eyeTool; tools(); if (eyeTool) toast("Tap the paper to add an eye."); });
-button($("tools"), "tool", "Undo", ICONS.undo, () => { if (undo.length) { [lines, eyes] = undo.pop(); look(); } }).dataset.needs = 1;
-button($("tools"), "tool", "Clear the paper", ICONS.bin, () => { if (lines.length || eyes.length) { keepUndo(); lines = []; eyes = []; editing = null; refreshDraw(); } }).dataset.needs = 1;
+button($("tools"), "tool", "Undo", ICONS.undo, () => { if (undo.length) { [lines, eyes, photo] = undo.pop(); look(); } }).dataset.needs = 1;
+button($("tools"), "tool", "Clear the paper", ICONS.bin, () => { if (lines.length || eyes.length) { keepUndo(); lines = []; eyes = []; photo = null; editing = null; refreshDraw(); } }).dataset.needs = 1;
 function tools() {
   inkButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(!eyeTool && i === ink)));
   eyeButton.setAttribute("aria-pressed", String(eyeTool));
@@ -256,7 +269,7 @@ function thumb(drawing) {
   x.translate(93, 81);
   x.scale(s, s);
   x.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
-  paintDrawing(x, drawing, sort(drawing));
+  paintDrawing(x, drawing, sort(drawing), pictureOf(drawing.photo));
   return c;
 }
 
@@ -265,7 +278,8 @@ $("wake").addEventListener("click", () => {
   sfx.wakeSound();
   sfx.popSound();
   let drawing = { lines, eyes };
-  drawing = addEyes(drawing, buildRig(drawing));
+  // A drawing from paper keeps the eyes it was drawn with.
+  drawing = photo ? { ...drawing, photo } : addEyes(drawing, buildRig(drawing));
   const same = editing && brainSize(buildRig(editing.drawing)) === brainSize(buildRig(drawing));
   let seed = 7;
   for (const l of lines) for (const v of l.p) seed = (Math.imul(seed, 31) + v) >>> 0;
@@ -273,6 +287,7 @@ $("wake").addEventListener("click", () => {
     : { id: `${Date.now()}-${seed}`, drawing, name: newName(seed), brains: {}, best: {} };
   editing = null;
   count(me.ai ? "met" : "drew");
+  if (photo) count("photo");
   if (location.hash.startsWith("#draw=")) history.replaceState(null, "", "/"); // it's saved here now
   practise(me);
 });
@@ -478,11 +493,11 @@ $("again").addEventListener("click", () => startRace());
 $("more").addEventListener("click", () => practise(me, true));
 $("fix").addEventListener("click", () => {
   editing = me;
-  ({ lines, eyes } = me.drawing);
+  ({ lines, eyes, photo = null } = me.drawing);
   undo = [];
   setMode("draw");
 });
-function blank() { lines = []; eyes = []; undo = []; editing = null; eyeTool = false; tools(); }
+function blank() { lines = []; eyes = []; photo = null; undo = []; editing = null; eyeTool = false; tools(); }
 $("fresh").addEventListener("click", () => { first = null; blank(); setMode("draw"); });
 $("two").addEventListener("click", () => { first = me; blank(); setMode("draw"); toast(first.ai ? `Draw something to race ${first.name}.` : `Pass the phone. Who will race ${first.name}?`); });
 
@@ -522,7 +537,7 @@ $("clip-send").addEventListener("click", async () => {
 $("send").addEventListener("click", async () => {
   const best = me.best[place];
   if (!best) return;
-  const link = `${HOME}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: me.drawing, brain: best.brain, hops: best.hops, place, name: me.name })}`;
+  const link = `${HOME}/race/${me.name.toLowerCase().replaceAll(" ", "-")}/${Math.max(0, best.d).toFixed(1)}#r=${pack({ drawing: addEyes(me.drawing, buildRig(me.drawing)), brain: best.brain, hops: best.hops, place, name: me.name })}`;
   const text = `${me.name} ran ${metres(best.d)} in Scribble Stampede. Draw a creature and beat it:`;
   count("sent");
   try {
@@ -696,6 +711,26 @@ $("sound").addEventListener("click", () => { sfx.setSound(!sfx.soundOn()); sound
 $("about-open").addEventListener("click", () => $("about").showModal());
 $("about-close").addEventListener("click", () => $("about").close());
 $("film").hidden = !canFilm();
+// A drawing on paper. The picture is read here, on this device, and never sent.
+$("snap-file").addEventListener("change", async () => {
+  const [file] = $("snap-file").files;
+  $("snap-file").value = "";
+  if (!file) return;
+  $("hint").textContent = "Cutting it out.";
+  const was = lines;
+  const got = await read(file).catch(() => null);
+  if (mode !== "draw" || lines !== was || stroke) return; // somebody has started something else
+  look();
+  if (!got) return toast("I couldn't find a creature in that. Try dark lines on plain paper.");
+  if (!editing) newPaper(got);
+  else { blank(); newPaper(got); refreshDraw(); }
+});
+function newPaper(got) {
+  keepUndo();
+  ({ lines, eyes, photo } = got);
+  sfx.popSound();
+  look();
+}
 
 resize();
 soundButton();
@@ -705,6 +740,8 @@ setPlace(linked ? challenge.place : place);
 readDrawing();
 setMode("draw");
 requestAnimationFrame(frame);
+// Pictures take a moment to load. Until then those creatures are shown as lines.
+Promise.all(pals.map((p) => load(p.drawing.photo))).then((all) => { if (all.some(Boolean) && mode === "draw") refreshDraw(); });
 
 // Keeps a copy of the game on this device, so it also runs with no internet. See /sw.js.
 if (!AWAY) navigator.serviceWorker?.register("/sw.js").catch(() => {});
