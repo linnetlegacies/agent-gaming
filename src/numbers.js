@@ -10,7 +10,7 @@ export const EVENTS = ["person", "new", "week", "back"];
 // opened a race from a creature that learned to walk inside a chat (chat).
 export const PRESSES = ["drew", "raced", "two", "sent", "link", "film", "rematch", "champ", "learn", "met", "ask", "chat"];
 // What sort of place sent somebody who is new, kept as "from-search" and so on. The list with addresses is in public/count.js.
-export const FROM = ["ai", "search", "itch", "social", "aigamehub", "indielisted", "joystumble", "playground", "aibuiltgames", "glama", "store", "other", "unknown"].map((place) => `from-${place}`);
+export const FROM = ["ai", "search", "itch", "social", "aigamehub", "indielisted", "joystumble", "playground", "uselessweb", "aibuiltgames", "glama", "store", "other", "unknown"].map((place) => `from-${place}`);
 // Where the copy on itch.io runs. What happens there is kept apart, as "itch-drew" and so on. "itch" alone is people who played there.
 export const ITCH = /^https:\/\/[a-z0-9-]+\.itch\.zone$/;
 
