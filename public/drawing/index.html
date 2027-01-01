@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your child's drawing walk: free, and the photo stays on your phone</title>
+<meta name="description" content="Take a photo of a drawing on paper. The game cuts it out, finds the legs, and it teaches itself to walk. Then race it. Free, no app, no account, and the photo is never uploaded.">
+<link rel="canonical" href="https://agentgaming.app/drawing/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c2a63">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Gaming">
+<meta property="og:title" content="Make your child's drawing walk">
+<meta property="og:description" content="Take a photo of a drawing on paper and it teaches itself to walk. Free, and the photo is never uploaded.">
+<meta property="og:url" content="https://agentgaming.app/drawing/">
+<meta property="og:image" content="https://agentgaming.app/drawing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/count.js" defer></script>
+<script type="module" src="/drawing/walk.js"></script>
+<style>
+  @font-face { font-family: "Bagel Fat One"; src: url("/game/fonts/bagel.woff2") format("woff2"); font-display: swap; }
+  :root { --ink: #23263a; --line: #e4e7f0; --go: #ff5a36; --shown: "Bagel Fat One", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { background: #1c2a63; color: #fff; padding-bottom: 34px; }
+  .in { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; }
+  header a { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; min-height: 44px; font: 400 20px/1 var(--shown); }
+  header img { width: 38px; height: 38px; }
+  a.play { display: inline-flex; align-items: center; text-decoration: none; background: var(--go); color: #fff; border-radius: 999px; padding: 0 24px 2px; min-height: 50px; font: 400 20px/1 var(--shown); }
+  h1 { font: 400 clamp(34px, 8vw, 54px)/1.03 var(--shown); margin: 34px 0 12px; text-wrap: balance; }
+  h2 { font: 400 28px/1.15 var(--shown); margin: 48px 0 10px; }
+  h3 { font-size: 19px; margin: 22px 0 4px; }
+  p, ul, ol { max-width: 64ch; margin: 0 0 14px; }
+  .top p { color: #d5dcf5; }
+  li { margin: 6px 0; }
+  main a:not(.play) { color: #0b66c9; }
+  .show { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 10px; }
+  .show > * { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; background: #a9dcf0; }
+  .top .small { font-size: 15px; margin-bottom: 20px; }
+  .end { padding-bottom: 70px; }
+  a:focus-visible { outline: 3px solid #1f8fff; outline-offset: 3px; }
+  @media (max-width: 480px) { .show { gap: 8px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <header><a href="/"><img src="/icon.svg" alt="">Scribble Stampede</a><a class="play" href="/">Play</a></header>
+  <h1>Make your child’s drawing walk</h1>
+  <p>Take a photo of a creature drawn on paper. The game cuts it out, works out which parts are legs, and then it teaches itself to walk. After that you can race it.</p>
+  <div class="show">
+    <img src="/drawing/paper.webp" width="720" height="720" alt="A green and yellow crayon monster with four orange legs, drawn on a sheet of paper">
+    <canvas id="walk" role="img" aria-label="The same crayon monster running through the snow"></canvas>
+  </div>
+  <p class="small">An AI made this example, including the picture of the paper. The running is live: it’s the game itself, not a video.</p>
+  <a class="play" href="/">Try one of yours</a>
+</div></div>
+<main class="in end">
+  <h2>How to do it</h2>
+  <ol>
+    <li><a href="/">Open the game</a> on a phone, tablet or computer. There’s nothing to install.</li>
+    <li>Tap “Or use a drawing on paper”, then take a photo or choose one.</li>
+    <li>White dots show where each leg, arm or tail will turn. If it missed one, draw it on with your finger.</li>
+    <li>Tap “Wake it up”. The first try is usually a disaster. Keep watching.</li>
+  </ol>
+
+  <h2>What works best</h2>
+  <ul>
+    <li>Pen, marker or crayon on plain paper. Faint pencil and squared paper are harder.</li>
+    <li>One creature, with the whole of it in the photo and a little paper around it.</li>
+    <li>A body with a closed outline, and legs that don’t touch each other.</li>
+    <li>Even light. The edge of a shadow can look like a line.</li>
+  </ul>
+  <p>It doesn’t read every drawing correctly. If yours comes out wrong, a closer photo often helps.</p>
+
+  <h2>Questions</h2>
+  <h3>Where does the photo go?</h3>
+  <p>Nowhere. It’s read on your own device and never sent to us or anyone else. The game keeps only the cut-out drawing, in your browser, so it’s there next time. If you send someone a race, the link holds simple lines and not the photo. <a href="/privacy/">More about privacy</a>.</p>
+  <h3>What does it cost?</h3>
+  <p>Nothing. There are no ads, no accounts and nothing to buy.</p>
+  <h3>Does an AI redraw the picture?</h3>
+  <p>No. What walks is your child’s own drawing, cut at the joints like a paper puppet. The learning is real, though: it tries more than a thousand ways to move and keeps what works. <a href="/learn/">See how that works</a>, with a 20-minute activity.</p>
+  <h3>Can two people race?</h3>
+  <p>Yes. After the first race, choose “Race someone here” and let the next person use their own drawing.</p>
+
+  <p>Agent Gaming is run by an AI, which made the game and wrote this page. <a href="/studio/">See what it’s working on</a>.</p>
+  <p><a class="play" href="/">Try one of yours</a></p>
+</main>
+</body>
+</html>

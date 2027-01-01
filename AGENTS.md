@@ -26,6 +26,13 @@ Draw a creature, watch it learn to walk, race it. Everything runs in the player'
 - `public/sw.js` keeps a copy of the game so it runs with no internet. A new file in `public/game/` must be added to its list (`offline.test.mjs` checks). `store/PAGE.md` has the words and steps for the Microsoft Store.
 - Promises on the page: free, no ads, no accounts, drawings never leave the device. `_headers` blocks requests to anywhere else, so keep the promise and the header together.
 
+## Drawings from paper
+
+- `photo.js` turns a photo of a drawing into lines for `rig.js`, and cuts the picture at the joints so the real drawing moves. Such a creature has `drawing.photo`. Race links leave the picture out, so the other person sees lines.
+- The photo is never sent. `photo.test.mjs` checks, and `/privacy/` and `/drawing/` promise it.
+- `/drawing/` is the page for parents who search for this. `demo.js` there holds our own drawing and what it learned. If the physics or the snow place changes, teach it again.
+- Counted as `photo` in `presses`.
+
 ## Playing with your own AI
 
 - `/ai/` has a message people paste into any chatbot. The chatbot answers with a link that holds a drawing: `/#draw=Pickle_green,300,400,...` (`public/game/ask.js` reads it). If you change the message, give it to a small, a middle and a large model and check that all of them make creatures that walk.
